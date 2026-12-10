@@ -369,6 +369,20 @@
       })
       .join('');
     refs.emptyState.hidden = list.length > 0;
+    if (refs.emptyState && !refs.emptyState.hidden) {
+      const catalogEmpty = state.products.length === 0;
+      const title = refs.emptyState.querySelector('h3');
+      const text = refs.emptyState.querySelector('p');
+      if (title) {
+        title.dataset.i18n = catalogEmpty ? 'emptyCatalogTitle' : 'emptyTitle';
+        title.textContent = AB.t(title.dataset.i18n);
+      }
+      if (text) {
+        text.dataset.i18n = catalogEmpty ? 'emptyCatalogText' : 'emptyText';
+        text.textContent = AB.t(text.dataset.i18n);
+      }
+      if (refs.clearFilters) refs.clearFilters.hidden = catalogEmpty;
+    }
     refs.productGrid.hidden = list.length === 0;
   }
 
