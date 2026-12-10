@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Plitka va keramika">
+  <defs>
+    <linearGradient id="orange" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#f2904f"/><stop offset="1" stop-color="#c94c18"/>
+    </linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c5d52"/><stop offset="1" stop-color="#1d2922"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe6d2"/><stop offset="1" stop-color="#d8c9a8"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#cfd8d2"/><stop offset="1" stop-color="#8b9a91"/>
+    </linearGradient>
+    <filter id="sh" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#1d2922" flood-opacity=".2"/>
+    </filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <ellipse cx="400" cy="690" rx="250" ry="26" fill="#cdc4b2" opacity=".55" filter="url(#blur)"/>
+
+  <g filter="url(#sh)">
+    <rect x="180" y="180" width="200" height="200" rx="8" fill="#e7dcc4"/>
+    <rect x="404" y="180" width="200" height="200" rx="8" fill="#d9cbb0"/>
+    <rect x="180" y="404" width="200" height="200" rx="8" fill="#d9cbb0"/>
+    <g transform="rotate(-10 520 520)">
+      <rect x="420" y="424" width="200" height="200" rx="8" fill="url(#orange)"/>
+      <rect x="436" y="440" width="168" height="168" rx="6" fill="#f2915c" opacity=".7"/>
+    </g>
+    <path d="M180 180h424v424" fill="none" stroke="#b9a887" stroke-width="6" opacity=".5"/>
+  </g>
+</svg>
