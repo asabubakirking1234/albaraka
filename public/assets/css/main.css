@@ -4174,3 +4174,123 @@ body.cart-open .toast-region {
   .modal__card--cats { width: calc(100vw - 20px); max-height: 88vh; padding: 22px 16px 24px; }
   .cat-grid--modal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
+
+/* ---------- product details modal ---------- */
+.product-card { cursor: pointer; }
+
+.modal__card--product {
+  width: min(940px, calc(100vw - 40px));
+}
+
+.pd {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.pd__media {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--sand);
+  aspect-ratio: 1 / 1;
+}
+
+.pd__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pd__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.pd__cat {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pd__body h2 {
+  font-size: clamp(22px, 2.6vw, 32px);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.pd__desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.pd__stock {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4c7a4f;
+}
+
+.pd__stock.is-low { color: var(--orange-deep); }
+.pd__stock.is-out { color: var(--red); }
+
+.pd__price strong {
+  font-family: var(--display);
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1;
+}
+
+.pd__price span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pd__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.pd__actions .btn { flex: 1; }
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.qty__btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--sand);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.qty__btn:hover { background: var(--line); }
+
+@media (max-width: 720px) {
+  .modal__card--product { width: calc(100vw - 20px); max-height: 90vh; overflow-y: auto; padding: 18px 16px 20px; }
+  .pd { grid-template-columns: 1fr; gap: 14px; }
+  .pd__media { aspect-ratio: 1.25; }
+  .pd__body h2 { font-size: 20px; }
+  .pd__desc { font-size: 12.5px; }
+  .pd__actions .btn { min-height: 44px; }
+}

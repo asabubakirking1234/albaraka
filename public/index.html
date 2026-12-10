@@ -711,6 +711,39 @@
     </div>
   </dialog>
 
+  <dialog class="modal" id="productModal" aria-labelledby="pdTitle">
+    <div class="modal__card modal__card--product">
+      <button type="button" class="modal__close" data-close-dialog aria-label="Yopish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+      <div class="pd">
+        <div class="pd__media">
+          <img id="pdImage" src="/assets/img/box.svg" alt="">
+        </div>
+        <div class="pd__body">
+          <span class="pd__cat" id="pdCat"></span>
+          <h2 id="pdTitle"></h2>
+          <p class="pd__desc" id="pdDesc"></p>
+          <div class="pd__stock" id="pdStock"></div>
+          <div class="pd__price">
+            <strong id="pdPrice"></strong>
+            <span id="pdUnit"></span>
+          </div>
+          <div class="pd__actions">
+            <div class="qty" id="pdQtyBox">
+              <button type="button" class="qty__btn" id="pdMinus" aria-label="Kamaytirish">−</button>
+              <span id="pdQty">1</span>
+              <button type="button" class="qty__btn" id="pdPlus" aria-label="Ko'paytirish">+</button>
+            </div>
+            <button type="button" class="btn btn--primary" id="pdAdd">
+              <span data-i18n="addToCart">Savatga</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 
   <noscript>

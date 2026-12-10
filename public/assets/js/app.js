@@ -23,6 +23,8 @@
     lastOrder: null,
     trackOrder: null,
     customer: null,
+    pdProduct: null,
+    pdQty: 1,
     authPhone: '',
     authTimer: null,
     loaded: false
@@ -52,7 +54,8 @@
       'authModal', 'authPhoneForm', 'authPhone', 'authPhoneSubmit', 'authCodeForm', 'authCode',
       'authCodeHint', 'authVerifySubmit', 'authResend', 'authChangePhone', 'authError', 'authDevCode',
       'accountModal', 'accPhone', 'accOrdersList', 'accLogout', 'openState',
-      'categoryGridAll', 'categoriesMoreBtn', 'categoriesModal'
+      'categoryGridAll', 'categoriesMoreBtn', 'categoriesModal', 'productModal', 'pdImage', 'pdCat', 'pdTitle', 'pdDesc', 'pdStock',
+      'pdPrice', 'pdUnit', 'pdQty', 'pdMinus', 'pdPlus', 'pdAdd', 'pdQtyBox'
     ].forEach((id) => {
       refs[id] = document.getElementById(id);
     });
@@ -1189,6 +1192,62 @@
     showToast(AB.t('accLoggedOut'));
   }
 
+  function openProduct(id) {
+    const product = state.products.find((item) => item.id === id);
+    if (!product) return;
+    state.pdProduct = product;
+    state.pdQty = 1;
+    const out = product.stock <= 0;
+
+    if (refs.pdImage) {
+      refs.pdImage.src = productImage(product.image);
+      refs.pdImage.alt = productName(product);
+    }
+    if (refs.pdCat) refs.pdCat.textContent = AB.catName(product.category);
+    if (refs.pdTitle) refs.pdTitle.textContent = productName(product);
+    if (refs.pdDesc) {
+      const desc = productDesc(product);
+      refs.pdDesc.textContent = desc && desc.trim() ? desc : AB.t('pdNoDesc');
+    }
+    if (refs.pdStock) {
+      refs.pdStock.textContent = out
+        ? AB.t('stockOut')
+        : AB.t('stockLeft', { n: product.stock, unit: AB.unit(product.unit) });
+      refs.pdStock.className = `pd__stock ${out ? 'is-out' : lowStock(product) ? 'is-low' : ''}`;
+    }
+    if (refs.pdPrice) refs.pdPrice.textContent = AB.price(product.price);
+    if (refs.pdUnit) refs.pdUnit.textContent = `1 ${AB.unit(product.unit)}`;
+    if (refs.pdQty) refs.pdQty.textContent = '1';
+    if (refs.pdQtyBox) refs.pdQtyBox.hidden = out || product.category === 'xizmat';
+    if (refs.pdAdd) {
+      refs.pdAdd.disabled = out;
+      const label = refs.pdAdd.querySelector('span');
+      if (label) label.textContent = AB.t(out ? 'unavailable' : 'addToCart');
+    }
+    openDialog(refs.productModal);
+  }
+
+  function setPdQty(next) {
+    const product = state.pdProduct;
+    if (!product) return;
+    const max = Math.max(1, product.stock);
+    state.pdQty = Math.min(Math.max(1, next), max);
+    if (refs.pdQty) refs.pdQty.textContent = String(state.pdQty);
+  }
+
+  function addPdToCart() {
+    const product = state.pdProduct;
+    if (!product || product.stock <= 0) return;
+    const qty = Math.max(1, Math.min(state.pdQty, product.stock));
+    const current = state.cart[product.id] || 0;
+    state.cart[product.id] = Math.min(product.stock, current + qty);
+    saveCart();
+    renderCart();
+    bumpCartBadge();
+    showToast(AB.t('toastAdded'));
+    if (refs.productModal.open) refs.productModal.close();
+  }
+
   function openTrack({ code = '', phone = '', auto = false } = {}) {
     toggleMobileMenu(false);
     refs.trackError.hidden = true;
@@ -1440,6 +1499,11 @@
         loadCatalog({ skeleton: true });
         return;
       }
+      const card = event.target.closest('[data-product-card]');
+      if (card && !event.target.closest('[data-add]')) {
+        openProduct(card.dataset.productCard);
+        return;
+      }
       const add = event.target.closest('[data-add]');
       if (add) addToCart(add.dataset.add);
     });
@@ -1463,6 +1527,10 @@
     refs.coFulfillmentDelivery.addEventListener('change', () => setFulfillment('delivery'));
     refs.coDriver.addEventListener('change', updateSelectedDriverPhone);
     refs.trackForm.addEventListener('submit', submitTrack);
+    if (refs.pdMinus) refs.pdMinus.addEventListener('click', () => setPdQty(state.pdQty - 1));
+    if (refs.pdPlus) refs.pdPlus.addEventListener('click', () => setPdQty(state.pdQty + 1));
+    if (refs.pdAdd) refs.pdAdd.addEventListener('click', addPdToCart);
+
     refs.trackBtn.addEventListener('click', () => openTrack());
     if (refs.accountBtn) {
       refs.accountBtn.addEventListener('click', () => (state.customer ? openAccount() : openAuth()));
