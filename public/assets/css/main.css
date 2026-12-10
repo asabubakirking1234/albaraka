@@ -4083,3 +4083,31 @@ body.cart-open .toast-region {
   .account-btn { padding: 9px; }
   .account-btn span { display: none; }
 }
+
+/* ---------- live open / closed state ---------- */
+.open-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.open-state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #5c8b5f;
+  box-shadow: 0 0 0 3px rgba(92, 139, 95, 0.18);
+}
+
+.open-state.is-closed::before {
+  background: #c9563c;
+  box-shadow: 0 0 0 3px rgba(201, 86, 60, 0.18);
+}
+
+.open-state.is-open { color: #cfd6c0; }
+.open-state.is-closed { color: #e8b7a6; }

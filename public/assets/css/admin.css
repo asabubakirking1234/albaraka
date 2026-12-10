@@ -3151,3 +3151,10 @@ h1, h2, h3, h4, p {
     padding: 20px;
   }
 }
+
+/* telegram panel */
+#telegramStatus {
+  margin-top: 8px;
+  color: #c4762a;
+  font-weight: 600;
+}

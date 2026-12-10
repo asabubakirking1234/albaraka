@@ -47,6 +47,9 @@
       'pfNameUz', 'pfNameRu', 'pfCategory', 'pfUnit', 'pfPrice', 'pfStock', 'pfDescUz',
       'pfDescRu', 'pfActive', 'pfActiveText', 'productFormError', 'saveProductBtn',
       'translateProductBtn', 'translateCategoryBtn',
+      'exportProductsBtn', 'importProductsBtn', 'importProductsInput',
+      'telegramForm', 'tgToken', 'tgChatId', 'tgDetectBtn', 'tgTestBtn', 'tgSaveBtn',
+      'telegramError', 'telegramStatus',
       'manageCategoriesBtn', 'categoryModal', 'categoryList', 'categoryForm', 'categoryFormTitle',
       'newCategoryBtn', 'cancelCategoryEdit', 'cfNameUz', 'cfNameRu', 'cfBlurbUz', 'cfBlurbRu',
       'categoryImagePreview', 'categoryImageInput', 'chooseCategoryImageBtn', 'categoryFormError',
@@ -689,9 +692,118 @@
       const data = await api('/api/admin/settings');
       state.settings = data.settings;
       fillSettingsForm();
+      loadTelegram();
     } catch (error) {
       if (error.code === 'unauthorized') return;
       showToast(AB.t('adminError'), true);
+    }
+  }
+
+  // ---------- telegram notifications ----------
+
+  async function loadTelegram() {
+    try {
+      const data = await api('/api/admin/telegram');
+      if (refs.tgChatId && !refs.tgChatId.value) refs.tgChatId.value = data.chatId || '';
+      if (refs.tgToken) {
+        refs.tgToken.placeholder = data.tokenSet ? `saqlangan: ${data.tokenHint}` : '123456789:AAH...';
+      }
+      if (refs.telegramStatus) {
+        refs.telegramStatus.hidden = false;
+        refs.telegramStatus.dataset.i18n = data.configured ? 'adminTelegramOn' : 'adminTelegramOff';
+        refs.telegramStatus.textContent = AB.t(refs.telegramStatus.dataset.i18n);
+      }
+    } catch {
+      /* the panel still works without telegram */
+    }
+  }
+
+  async function saveTelegram() {
+    if (!refs.telegramError) return;
+    refs.telegramError.hidden = true;
+    try {
+      const payload = { chatId: refs.tgChatId.value.trim() };
+      const token = refs.tgToken.value.trim();
+      if (token) payload.token = token;
+      await api('/api/admin/telegram', { method: 'PUT', body: JSON.stringify(payload) });
+      if (token) refs.tgToken.value = '';
+      showToast(AB.t('adminTelegramSaved'));
+      await loadTelegram();
+    } catch (error) {
+      refs.telegramError.hidden = false;
+      refs.telegramError.textContent = error.message || AB.t('errGeneric');
+    }
+  }
+
+  async function detectTelegramChat() {
+    refs.telegramError.hidden = true;
+    setBusy(refs.tgDetectBtn, true, 'adminTelegramDetect', 'adminTelegramDetecting');
+    try {
+      const data = await api('/api/admin/telegram/detect', {
+        method: 'POST',
+        body: JSON.stringify({ token: refs.tgToken.value.trim() })
+      });
+      if (data.chat?.id) {
+        refs.tgChatId.value = data.chat.id;
+        showToast(AB.t('adminTelegramFound', { title: data.chat.title || data.chat.id }));
+      }
+    } catch {
+      refs.telegramError.hidden = false;
+      refs.telegramError.textContent = AB.t('adminTelegramNotFound');
+    } finally {
+      setBusy(refs.tgDetectBtn, false, 'adminTelegramDetect', 'adminTelegramDetecting');
+    }
+  }
+
+  async function testTelegram() {
+    refs.telegramError.hidden = true;
+    setBusy(refs.tgTestBtn, true, 'adminTelegramTest', 'adminTelegramTesting');
+    try {
+      await api('/api/admin/telegram/test', { method: 'POST' });
+      showToast(AB.t('adminTelegramTestOk'));
+    } catch {
+      refs.telegramError.hidden = false;
+      refs.telegramError.textContent = AB.t('adminTelegramTestFail');
+    } finally {
+      setBusy(refs.tgTestBtn, false, 'adminTelegramTest', 'adminTelegramTesting');
+    }
+  }
+
+  function bindProductImportExport() {
+    if (refs.exportProductsBtn) {
+      refs.exportProductsBtn.addEventListener('click', () => {
+        window.location.href = '/api/admin/products/export.csv';
+      });
+    }
+    if (refs.importProductsBtn && refs.importProductsInput) {
+      refs.importProductsBtn.addEventListener('click', () => refs.importProductsInput.click());
+      refs.importProductsInput.addEventListener('change', async () => {
+        const file = refs.importProductsInput.files?.[0];
+        if (!file) return;
+        setBusy(refs.importProductsBtn, true, 'adminImportCsv', 'adminImporting');
+        try {
+          const csv = await file.text();
+          const data = await api('/api/admin/products/import', {
+            method: 'POST',
+            body: JSON.stringify({ csv })
+          });
+          const summary = data.summary || {};
+          showToast(
+            AB.t('adminImportDone', {
+              created: summary.created || 0,
+              updated: summary.updated || 0,
+              skipped: summary.skipped || 0
+            })
+          );
+          await loadProducts();
+          renderStats();
+        } catch (error) {
+          showToast(error.message || AB.t('errGeneric'), true);
+        } finally {
+          setBusy(refs.importProductsBtn, false, 'adminImportCsv', 'adminImporting');
+          refs.importProductsInput.value = '';
+        }
+      });
     }
   }
 
@@ -1040,6 +1152,7 @@
       state.loadError = false;
       populatePickers();
       fillSettingsForm();
+      loadTelegram();
       renderStats();
       renderOrderFilters();
       renderOrders();
@@ -1662,6 +1775,16 @@
     });
 
     refs.addProductBtn.addEventListener('click', () => openProductModal());
+    bindProductImportExport();
+    if (refs.telegramForm) {
+      refs.telegramForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveTelegram();
+      });
+    }
+    if (refs.tgSaveBtn) refs.tgSaveBtn.addEventListener('click', saveTelegram);
+    if (refs.tgDetectBtn) refs.tgDetectBtn.addEventListener('click', detectTelegramChat);
+    if (refs.tgTestBtn) refs.tgTestBtn.addEventListener('click', testTelegram);
     if (refs.translateProductBtn) refs.translateProductBtn.addEventListener('click', translateProductFields);
     if (refs.translateCategoryBtn) refs.translateCategoryBtn.addEventListener('click', translateCategoryFields);
     refs.manageCategoriesBtn.addEventListener('click', openCategoryModal);

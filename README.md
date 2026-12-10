@@ -298,3 +298,46 @@ Provayder sozlanmagan bo'lsa, server **sinov rejimida** ishlaydi: kod serverda k
 Limitlar: bitta raqamga 45 sekundda bir marta, soatiga 5 ta kod; kodni 5 marta xato kiritish mumkin.
 
 **Ma'lumotlar:** mijozlar `data/db.json` ichidagi `customers` bo'limida saqlanadi (telefon, ism, manzil, oxirgi kirish vaqti). Buyurtmalar telefon raqami bo'yicha akkauntga bog'lanadi.
+
+---
+
+## 14. Telegram xabarlari (yangi buyurtmalar)
+
+Yangi buyurtma kelganda do'kon egasining Telegram'iga xabar boradi.
+
+**Sozlash (admin panel → Sozlamalar → Telegram xabarlari):**
+1. Telegram'da `@BotFather` ga yozing: `/newbot` → nom bering → **token** oling.
+2. Yangi botga o'zingiz `/start` yozing (aks holda bot sizga yozolmaydi).
+3. Panelda tokenni kiriting va **«Chat ID aniqlash»** tugmasini bosing — Chat ID o'zi to'ladi.
+4. **«Saqlash»** → **«Sinov xabari»** bilan tekshiring.
+
+Token va Chat ID `data/db.json` ichidagi `telegram` bo'limida saqlanadi. Xabar matni: buyurtma raqami, mijoz ismi/telefoni/manzili, olib ketish vaqti, yetkazish usuli, mahsulotlar va jami summa.
+
+---
+
+## 15. Excel (CSV) import / eksport
+
+**Mahsulotlar → «Excel'ga chiqarish»** — barcha mahsulotlar `albaraka-mahsulotlar.csv` bo'lib yuklanadi (Excel/LibreOffice'da ochiladi, UTF-8 BOM bilan — o'zbekcha va ruscha harflar buzilmaydi).
+
+**«Excel'dan yuklash»** — CSV faylni yuklaydi. Ustunlar:
+
+```
+id, category, name_uz, name_ru, desc_uz, desc_ru, price, unit, stock, active
+```
+
+- `id` bo'lsa va bazada topilsa — o'sha mahsulot **yangilanadi**; bo'lmasa — yangi qo'shiladi.
+- `category` — kategoriya `id`si yoki nomi (uz/ru).
+- `unit` — `dona, qop, metr, litr, banka, toplm, list, xizmat, rulon`.
+- `active` — `yes`/`no` (saytda ko'rinishi).
+- Fayl vergul yoki nuqta-vergul bilan ajratilgan bo'lishi mumkin (Excel mintaqasiga qarab).
+
+Rasmlar CSV bilan ko'chmaydi — ularni panelda yuklash kerak.
+
+---
+
+## 16. «Hozir ochiq / yopiq» indikatori
+
+Saytning yuqori panelida ish vaqti bo'yicha avtomatik hisoblanadi:
+- `Sozlamalar → Ish vaqti` matnidan birinchi ikkita `HH:MM` olinadi (ochilish va yopilish).
+- **Juma kuni** yopilish vaqti 13:00 dan kech bo'lmaydi (juma namozi qoidasi).
+- Holat har daqiqada yangilanadi; brauzerdagi vaqt ishlatiladi.

@@ -51,7 +51,7 @@
       'okMethod', 'serviceBand', 'coDeliverySub', 'accountBtn', 'accountLabel', 'mobileAccountBtn',
       'authModal', 'authPhoneForm', 'authPhone', 'authPhoneSubmit', 'authCodeForm', 'authCode',
       'authCodeHint', 'authVerifySubmit', 'authResend', 'authChangePhone', 'authError', 'authDevCode',
-      'accountModal', 'accPhone', 'accOrdersList', 'accLogout'
+      'accountModal', 'accPhone', 'accOrdersList', 'accLogout', 'openState'
     ].forEach((id) => {
       refs[id] = document.getElementById(id);
     });
@@ -615,13 +615,42 @@
     if (refs.pickupHoursHint) refs.pickupHoursHint.textContent = AB.t('coPickupHint', { hours });
     if (refs.summaryAddress) refs.summaryAddress.textContent = addressWithLandmark;
     if (refs.summaryHours) refs.summaryHours.textContent = hours;
+    updateOpenState();
+  }
+
+  function updateOpenState() {
+    if (!refs.openState) return;
+    const hours = state.settings?.hours?.[AB.lang] || state.settings?.hours?.uz || '';
+    const times = String(hours).match(/(\d{1,2}):(\d{2})/g) || [];
+    if (times.length < 2) {
+      refs.openState.hidden = true;
+      return;
+    }
+    const toMinutes = (value) => {
+      const [h, m] = value.split(':').map(Number);
+      return h * 60 + m;
+    };
+    const openAt = toMinutes(times[0]);
+    let closeAt = toMinutes(times[1]);
+    if (closeAt <= openAt) closeAt += 24 * 60;
+
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    // Friday: the shop closes after the juma prayer (~13:00).
+    if (now.getDay() === 5) closeAt = Math.min(closeAt, 13 * 60);
+
+    const isOpen = minutes >= openAt && minutes < closeAt;
+    refs.openState.hidden = false;
+    refs.openState.classList.toggle('is-open', isOpen);
+    refs.openState.classList.toggle('is-closed', !isOpen);
+    refs.openState.textContent = AB.t(isOpen ? 'shopOpenNow' : 'shopClosedNow');
   }
 
   function updateMeta() {
     const isRu = AB.lang === 'ru';
     document.title = isRu
-      ? 'Al Baraka — Стройматериалы | Ташкент'
-      : 'Al Baraka — Qurilish mollari | Toshkent';
+      ? 'Al Baraka — Стройматериалы | Кургантепа'
+      : 'Al Baraka — Qurilish mollari | Qo‘rg‘ontepa';
     const description = $('meta[name="description"]');
     if (description) {
       description.setAttribute(

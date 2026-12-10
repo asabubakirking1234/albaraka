@@ -23,6 +23,7 @@ import {
   destroyCustomerSession
 } from './lib/customers.js';
 import { sendSmsCode, devModeAllowed, smsConfigured } from './lib/sms.js';
+import { sendTelegramMessage, fetchTelegramChatId, formatOrderMessage } from './lib/telegram.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -356,8 +357,55 @@ function publicCustomer(customer) {
   };
 }
 
-async function handleApi(req, res, url) {
-  const { pathname } = url;
+function csvEscape(value) {
+  const text = String(value ?? '');
+  return /[",;\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function parseCsv(source) {
+  const text = String(source || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const headerLine = text.split('\n')[0] || '';
+  const delimiter =
+    (headerLine.match(/;/g) || []).length > (headerLine.match(/,/g) || []).length ? ';' : ',';
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        field += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === delimiter) {
+      row.push(field);
+      field = '';
+    } else if (char === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += char;
+    }
+  }
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows.filter((cells) => cells.some((cell) => String(cell).trim() !== ''));
+}
+
+async function handleApi(req, res, url) {  const { pathname } = url;
   const method = req.method;
 
   // ---------- session ----------
@@ -642,6 +690,13 @@ async function handleApi(req, res, url) {
 
     db.orders.unshift(order);
     saveDb();
+
+    const telegram = db.telegram || {};
+    if (telegram.token && telegram.chatId) {
+      sendTelegramMessage(telegram.token, telegram.chatId, formatOrderMessage(order, db.settings)).catch(
+        () => {}
+      );
+    }
     return sendJson(res, 201, { ok: true, order: publicOrder(order) });
   }
 
@@ -865,6 +920,117 @@ async function handleApi(req, res, url) {
       return sendJson(res, 201, { ok: true, product });
     }
 
+    if (pathname === '/api/admin/products/export.csv' && method === 'GET') {
+      const header = ['id', 'category', 'name_uz', 'name_ru', 'desc_uz', 'desc_ru', 'price', 'unit', 'stock', 'active'];
+      const lines = [header.join(',')];
+      for (const product of db.products) {
+        lines.push(
+          [
+            product.id,
+            product.category,
+            product.name?.uz,
+            product.name?.ru,
+            product.desc?.uz,
+            product.desc?.ru,
+            product.price,
+            product.unit,
+            product.stock,
+            product.archived || product.active === false ? 'no' : 'yes'
+          ]
+            .map(csvEscape)
+            .join(',')
+        );
+      }
+      const csv = `\uFEFF${lines.join('\n')}`;
+      res.writeHead(200, {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="albaraka-mahsulotlar.csv"',
+        'Cache-Control': 'no-store'
+      });
+      return res.end(csv);
+    }
+
+    if (pathname === '/api/admin/products/import' && method === 'POST') {
+      const body = await readBody(req);
+      if (typeof body.csv !== 'string') throw new ApiError(400, 'validation', 'CSV must be a string');
+      const rows = parseCsv(body.csv);
+      if (rows.length < 2) throw new ApiError(400, 'validation', 'CSV is empty');
+
+      const header = rows[0].map((cell) => String(cell).trim().toLowerCase());
+      const column = (name) => header.indexOf(name);
+      if (column('name_uz') === -1 || column('price') === -1) {
+        throw new ApiError(400, 'validation', 'CSV must contain name_uz and price columns');
+      }
+
+      const summary = { created: 0, updated: 0, skipped: 0, errors: [] };
+      const now = new Date().toISOString();
+
+      for (let index = 1; index < rows.length; index += 1) {
+        const cells = rows[index];
+        const get = (name) => {
+          const col = column(name);
+          return col === -1 ? '' : String(cells[col] ?? '').trim();
+        };
+
+        const nameUz = get('name_uz');
+        const price = Number(get('price').replace(/[^\d]/g, ''));
+        if (!nameUz) {
+          summary.skipped += 1;
+          summary.errors.push({ row: index + 1, message: "name_uz bo'sh" });
+          continue;
+        }
+        if (!Number.isFinite(price) || price < 0) {
+          summary.skipped += 1;
+          summary.errors.push({ row: index + 1, message: "narx noto'g'ri" });
+          continue;
+        }
+
+        const categoryRaw = get('category').toLowerCase();
+        let category = db.categories.find(
+          (item) =>
+            item.id.toLowerCase() === categoryRaw ||
+            String(item.name?.uz || '').toLowerCase() === categoryRaw ||
+            String(item.name?.ru || '').toLowerCase() === categoryRaw
+        );
+        if (!category) category = db.categories[0];
+
+        const unitRaw = (get('unit') || 'dona').toLowerCase();
+        const unit = UNITS.has(unitRaw) ? unitRaw : 'dona';
+        const stock = Number(get('stock').replace(/[^\d]/g, '')) || 0;
+        const active = !/^(no|yoq|0|false)$/i.test(get('active') || 'yes');
+        const existingId = get('id');
+        const existing = existingId ? db.products.find((item) => item.id === existingId) : null;
+
+        const payload = {
+          category: category.id,
+          name: { uz: nameUz.slice(0, 90), ru: (get('name_ru') || nameUz).slice(0, 90) },
+          desc: { uz: get('desc_uz').slice(0, 800), ru: get('desc_ru').slice(0, 800) },
+          price,
+          unit,
+          stock,
+          active,
+          archived: !active
+        };
+
+        if (existing) {
+          Object.assign(existing, payload, { updatedAt: now });
+          summary.updated += 1;
+        } else {
+          db.products.push({
+            id: crypto.randomUUID(),
+            image: '/assets/img/box.svg',
+            ...payload,
+            createdAt: now,
+            updatedAt: now
+          });
+          summary.created += 1;
+        }
+      }
+
+      saveDb();
+      return sendJson(res, 200, { ok: true, summary });
+    }
+
     const stockMatch = pathname.match(/^\/api\/admin\/products\/([A-Za-z0-9_-]+)\/stock$/);
     if (stockMatch && method === 'POST') {
       const product = db.products.find((p) => p.id === stockMatch[1]);
@@ -901,6 +1067,50 @@ async function handleApi(req, res, url) {
       product.active = false;
       product.updatedAt = new Date().toISOString();
       saveDb();
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // telegram notifications
+    if (pathname === '/api/admin/telegram' && method === 'GET') {
+      const tg = db.telegram || {};
+      return sendJson(res, 200, {
+        configured: Boolean(tg.token && tg.chatId),
+        chatId: tg.chatId || '',
+        tokenSet: Boolean(tg.token),
+        tokenHint: tg.token ? `${tg.token.slice(0, 8)}…${tg.token.slice(-4)}` : ''
+      });
+    }
+
+    if (pathname === '/api/admin/telegram' && method === 'PUT') {
+      const body = await readBody(req);
+      db.telegram ||= { token: '', chatId: '' };
+      if (body.token !== undefined) db.telegram.token = String(body.token || '').trim().slice(0, 200);
+      if (body.chatId !== undefined) db.telegram.chatId = String(body.chatId || '').trim().slice(0, 40);
+      saveDb();
+      return sendJson(res, 200, { ok: true, configured: Boolean(db.telegram.token && db.telegram.chatId) });
+    }
+
+    if (pathname === '/api/admin/telegram/detect' && method === 'POST') {
+      const body = await readBody(req);
+      const token = String(body.token || db.telegram?.token || '').trim();
+      const result = await fetchTelegramChatId(token);
+      if (!result.ok) {
+        throw new ApiError(400, 'telegram_detect_failed', 'Chat not found', { reason: result.error });
+      }
+      return sendJson(res, 200, { ok: true, chat: result.chat, chats: result.chats });
+    }
+
+    if (pathname === '/api/admin/telegram/test' && method === 'POST') {
+      const tg = db.telegram || {};
+      if (!tg.token || !tg.chatId) {
+        throw new ApiError(400, 'telegram_not_configured', 'Telegram bot is not connected yet');
+      }
+      const result = await sendTelegramMessage(
+        tg.token,
+        tg.chatId,
+        '✅ <b>Al Baraka</b> — ulanish muvaffaqiyatli!\nEndi yangi buyurtmalar shu yerga keladi.'
+      );
+      if (!result.ok) throw new ApiError(502, 'telegram_failed', 'Telegram rejected the message', { reason: result.error });
       return sendJson(res, 200, { ok: true });
     }
 
