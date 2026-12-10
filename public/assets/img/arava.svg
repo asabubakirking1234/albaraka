@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Qurilish aravasi">
+  <defs>
+    <linearGradient id="tray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2904f"/>
+      <stop offset="1" stop-color="#c14a17"/>
+    </linearGradient>
+    <linearGradient id="trayIn" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#a33d12"/>
+      <stop offset="1" stop-color="#d9612a"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c5d52"/>
+      <stop offset="1" stop-color="#1d2922"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1d2922" flood-opacity=".2"/>
+    </filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <ellipse cx="500" cy="812" rx="320" ry="32" fill="#ded7c8" opacity=".7" filter="url(#blur)"/>
+
+  <g filter="url(#soft)">
+    <!-- rama -->
+    <path d="M300 700 700 640" fill="none" stroke="url(#metal)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M700 640 868 600" fill="none" stroke="#1d2922" stroke-width="22" stroke-linecap="round"/>
+    <path d="M812 606q48-10 62 26" fill="none" stroke="#1d2922" stroke-width="22" stroke-linecap="round"/>
+    <path d="M330 716 310 792" fill="none" stroke="url(#metal)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M562 664 556 744" fill="none" stroke="url(#metal)" stroke-width="18" stroke-linecap="round"/>
+
+    <!-- kova -->
+    <path d="M262 366h420l-56 236a36 36 0 0 1-35 28H352a36 36 0 0 1-35-27z" fill="url(#tray)"/>
+    <path d="M306 396h330l-44 190a22 22 0 0 1-21 17H370a22 22 0 0 1-21-17z" fill="url(#trayIn)" opacity=".9"/>
+    <path d="M262 366h420l-7 32H268z" fill="#f7a374" opacity=".75"/>
+    <path d="M342 402v192M414 402v192M486 402v192M558 402v186" stroke="#8f3410" stroke-width="7" opacity=".22"/>
+
+    <!-- qum (tekis uyum) -->
+    <path d="M330 470q86-38 168-6l-14 52q-74-26-140 6z" fill="#efe3c6"/>
+    <path d="M346 492q72-28 140-4l-8 26q-62-20-118 4z" fill="#dccdaa"/>
+
+    <!-- g'ildirak -->
+    <circle cx="318" cy="732" r="88" fill="#16201b"/>
+    <circle cx="318" cy="732" r="58" fill="#3c4a3f"/>
+    <circle cx="318" cy="732" r="24" fill="#7a8b80"/>
+    <circle cx="318" cy="732" r="88" fill="none" stroke="#0f1712" stroke-width="10"/>
+
+    <!-- tutqich -->
+    <path d="M862 578 908 528" fill="none" stroke="#1d2922" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="913" cy="523" r="15" fill="#e7622a"/>
+  </g>
+</svg>

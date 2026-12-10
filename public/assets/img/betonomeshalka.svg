@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Betonomeshalka">
+  <defs>
+    <linearGradient id="drum" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#f4924f"/>
+      <stop offset="0.5" stop-color="#e7622a"/>
+      <stop offset="1" stop-color="#b8430f"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffb98d"/>
+      <stop offset="1" stop-color="#ffb98d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c5d52"/>
+      <stop offset="1" stop-color="#1d2922"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1d2922" flood-opacity=".2"/>
+    </filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <ellipse cx="500" cy="840" rx="330" ry="34" fill="#ded7c8" opacity=".7" filter="url(#blur)"/>
+
+  <g filter="url(#soft)">
+    <!-- oyoqlar (A-rama) -->
+    <path d="M402 606 330 806" fill="none" stroke="url(#metal)" stroke-width="26" stroke-linecap="round"/>
+    <path d="M470 640 470 806" fill="none" stroke="url(#metal)" stroke-width="24" stroke-linecap="round"/>
+    <path d="M330 806 520 806" fill="none" stroke="url(#metal)" stroke-width="26" stroke-linecap="round"/>
+
+    <!-- baraban -->
+    <g transform="rotate(-13 500 450)">
+      <path d="M300 300q130-52 262 4l-30 300q-120 48-238 4z" fill="url(#drum)"/>
+      <path d="M316 316q118-44 234 4l-10 96q-118-44-232-4z" fill="url(#shine)" opacity=".8"/>
+      <path d="M304 372q120-42 246 6" fill="none" stroke="#a93c10" stroke-width="10" opacity=".45"/>
+      <path d="M318 470q116-40 232 8" fill="none" stroke="#a93c10" stroke-width="9" opacity=".3"/>
+
+      <!-- ochilish (og'iz) -->
+      <ellipse cx="566" cy="460" rx="76" ry="152" fill="#2b1a12"/>
+      <ellipse cx="566" cy="460" rx="76" ry="152" fill="none" stroke="#8f3410" stroke-width="12"/>
+      <ellipse cx="566" cy="460" rx="60" ry="132" fill="#3d2a20"/>
+      <path d="M566 328q52 40 52 132t-52 132" fill="none" stroke="#e7622a" stroke-width="12" opacity=".55"/>
+    </g>
+
+    <!-- motor -->
+    <rect x="286" y="596" width="120" height="86" rx="14" fill="url(#metal)"/>
+    <rect x="300" y="614" width="52" height="12" rx="6" fill="#71847a"/>
+    <rect x="300" y="636" width="80" height="10" rx="5" fill="#71847a" opacity=".7"/>
+    <circle cx="368" cy="664" r="9" fill="#a3b3a7"/>
+
+    <!-- g'ildirak -->
+    <circle cx="472" cy="742" r="78" fill="#16201b"/>
+    <circle cx="472" cy="742" r="50" fill="#3c4a3f"/>
+    <circle cx="472" cy="742" r="20" fill="#7a8b80"/>
+    <circle cx="472" cy="742" r="78" fill="none" stroke="#0f1712" stroke-width="10"/>
+
+    <!-- tutqich -->
+    <path d="M520 782 742 700" fill="none" stroke="url(#metal)" stroke-width="24" stroke-linecap="round"/>
+    <path d="M742 700 806 676" fill="none" stroke="#1d2922" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="810" cy="674" r="16" fill="#e7622a"/>
+  </g>
+</svg>
