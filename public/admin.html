@@ -238,6 +238,15 @@
                 <p data-i18n="adminProductsSub">Nomi, narxi, qoldig'i va rasmini boshqaring.</p>
               </div>
               <div class="panel__actions">
+                <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="exportProductsBtn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"></path></svg>
+                  <span data-i18n="adminExportCsv">Excel'ga chiqarish</span>
+                </button>
+                <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="importProductsBtn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10m0 0 4 4m-4-4-4 4M5 6h14"></path></svg>
+                  <span data-i18n="adminImportCsv">Excel'dan yuklash</span>
+                </button>
+                <input type="file" id="importProductsInput" accept=".csv,text/csv" hidden>
                 <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="manageCategoriesBtn">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z"></path></svg>
                   <span data-i18n="adminManageCategories">Kategoriyalar</span>
@@ -346,6 +355,39 @@
             </form>
 
             <div class="settings-side">
+              <form class="panel" id="telegramForm" novalidate>
+                <div class="panel__head">
+                  <div>
+                    <h2 data-i18n="adminTelegramTitle">Telegram xabarlari</h2>
+                    <p data-i18n="adminTelegramSub">Yangi buyurtma kelganda Telegram'ga xabar keladi.</p>
+                  </div>
+                </div>
+                <div class="settings-form settings-form--single">
+                  <label class="admin-field">
+                    <span data-i18n="adminTelegramToken">Bot token (@BotFather'dan)</span>
+                    <input type="text" id="tgToken" autocomplete="off" placeholder="123456789:AAH..." maxlength="200">
+                  </label>
+                  <label class="admin-field">
+                    <span data-i18n="adminTelegramChat">Chat ID</span>
+                    <input type="text" id="tgChatId" autocomplete="off" placeholder="123456789" maxlength="40">
+                  </label>
+                </div>
+                <p class="admin-hint" data-i18n="adminTelegramHint">1) @BotFather'da bot yarating va tokenni oling. 2) Botga «/start» yozing. 3) «Chat ID aniqlash» tugmasini bosing.</p>
+                <div class="admin-error" id="telegramError" hidden></div>
+                <p class="admin-hint" id="telegramStatus" hidden></p>
+                <div class="panel__foot panel__foot--wrap">
+                  <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="tgDetectBtn">
+                    <span data-i18n="adminTelegramDetect">Chat ID aniqlash</span>
+                  </button>
+                  <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="tgTestBtn">
+                    <span data-i18n="adminTelegramTest">Sinov xabari</span>
+                  </button>
+                  <button type="button" class="admin-btn admin-btn--primary" id="tgSaveBtn">
+                    <span data-i18n="adminTelegramSave">Saqlash</span>
+                  </button>
+                </div>
+              </form>
+
               <form class="panel" id="passwordForm" novalidate>
                 <div class="panel__head">
                   <div>
@@ -443,6 +485,9 @@
           <div class="admin-form-row admin-translate-row">
             <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="translateProductBtn">
               <span data-i18n="adminAutoTranslate">O'zbekchadan ruschaga tarjima</span>
+            </button>
+            <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="generateDescBtn">
+              <span data-i18n="adminGenerateDesc">Tavsif yaratish</span>
             </button>
           </div>
           <div class="admin-form-row">

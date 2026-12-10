@@ -46,7 +46,7 @@
       'productForm', 'imageDrop', 'productImagePreview', 'productImageInput', 'chooseImageBtn',
       'pfNameUz', 'pfNameRu', 'pfCategory', 'pfUnit', 'pfPrice', 'pfStock', 'pfDescUz',
       'pfDescRu', 'pfActive', 'pfActiveText', 'productFormError', 'saveProductBtn',
-      'translateProductBtn', 'translateCategoryBtn',
+      'translateProductBtn', 'translateCategoryBtn', 'generateDescBtn',
       'exportProductsBtn', 'importProductsBtn', 'importProductsInput',
       'telegramForm', 'tgToken', 'tgChatId', 'tgDetectBtn', 'tgTestBtn', 'tgSaveBtn',
       'telegramError', 'telegramStatus',
@@ -93,6 +93,109 @@
       throw error;
     }
     return data;
+  }
+
+  // Description generator: builds a short marketing text from the product name,
+  // its category and the size/model mentioned in the name. No external service.
+  const DESC_TEMPLATES = {
+    sement: {
+      uz: ['yuqori sifatli portlandsement', 'mustahkam va ishonchli sement', 'qurilish uchun sinalgan sement'],
+      ru: ['качественный портландцемент', 'прочный и надёжный цемент', 'проверенный строительный цемент'],
+      useUz: 'poydevor, suvoq, beton quyish va g‘isht terish ishlarida',
+      useRu: 'для фундамента, стяжки, бетонных работ и кладки'
+    },
+    boyoq: {
+      uz: ['yuviladigan akril bo‘yoq', 'yopishqoqligi yuqori bo‘yoq', 'uzoq muddat xizmat qiladigan bo‘yoq'],
+      ru: ['моющаяся акриловая краска', 'краска с высокой укрывистостью', 'долговечная краска'],
+      useUz: 'ichki va tashqi devorlar, shiftlarni bo‘yashda',
+      useRu: 'для внутренних и наружных стен и потолков'
+    },
+    santexnika: {
+      uz: ['amaliy va chidamli santexnika buyumi', 'sifatli materialdan tayyorlangan buyum', 'montajga qulay santexnika'],
+      ru: ['практичная и прочная сантехника', 'изделие из качественного материала', 'удобная в монтаже сантехника'],
+      useUz: 'uy, ofis va do‘konlarda suv quvurlari montajida',
+      useRu: 'при монтаже водопровода в доме, офисе и магазине'
+    },
+    rotband: {
+      uz: ['gips asosidagi qurilish materiali', 'tez qotadigan gips aralashmasi', 'silliq yuza beradigan material'],
+      ru: ['гипсовый строительный материал', 'быстротвердеющая гипсовая смесь', 'материал с гладкой поверхностью'],
+      useUz: 'devor va shiftlarni tekislashda',
+      useRu: 'для выравнивания стен и потолков'
+    },
+    elektro: {
+      uz: ['xavfsiz va sifatli elektrotexnika buyumi', 'standartlarga mos elektrotexnika', 'uzoq muddat ishlaydigan buyum'],
+      ru: ['безопасная и качественная электротехника', 'электротехника по стандартам', 'долговечное изделие'],
+      useUz: 'uy va ofis elektr tarmog‘ini o‘rnatishda',
+      useRu: 'при монтаже электрики в доме и офисе'
+    },
+    xizmat: {
+      uz: ['tez va aniq bajariladigan xizmat', 'professional darajadagi xizmat'],
+      ru: ['быстрая и точная услуга', 'услуга профессионального уровня'],
+      useUz: 'o‘lchamingizga moslab, aniq va toza bajariladi',
+      useRu: 'выполняется точно и чисто по вашим размерам'
+    },
+    default: {
+      uz: ['sifatli qurilish mollari', 'ishonchli qurilish materiali'],
+      ru: ['качественные стройматериалы', 'надёжный строительный материал'],
+      useUz: 'qurilish va ta’mirlash ishlarida',
+      useRu: 'в строительстве и ремонте'
+    }
+  };
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function describeProduct({ nameUz, nameRu, categoryId }) {
+    const category = DESC_TEMPLATES[categoryId] || DESC_TEMPLATES.default;
+    const name = (nameUz || '').trim() || 'Mahsulot';
+    const nameRu2 = (nameRu || '').trim() || name;
+
+    const modelMatch = name.match(/\b[A-Z]{1,5}[-\s]?\d{2,4}[A-Z]?\b/);
+    const model = modelMatch ? modelMatch[0].replace(/\s+/g, '') : '';
+    const sizeMatch = name.match(
+      /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|mm|sm|m|qop|metr|litr|dona|rulon|list|banka)\b/i
+    );
+    const size = sizeMatch ? `${sizeMatch[1]} ${sizeMatch[2].toLowerCase()}` : '';
+    const isWeight = sizeMatch ? /kg|g|l|ml|qop|litr|banka/.test(sizeMatch[2].toLowerCase()) : false;
+    const RU_UNITS = {
+      kg: 'кг', g: 'г', l: 'л', ml: 'мл', mm: 'мм', sm: 'см', m: 'м',
+      qop: 'мешок', metr: 'метр', litr: 'литр', dona: 'шт', rulon: 'рулон',
+      list: 'лист', banka: 'банка'
+    };
+    const sizeRu = sizeMatch
+      ? `${sizeMatch[1]} ${RU_UNITS[sizeMatch[2].toLowerCase()] || sizeMatch[2].toLowerCase()}`
+      : '';
+
+    const uzParts = [
+      `${name} — ${pickRandom(category.uz)}.`,
+      model ? `Modeli ${model}.` : '',
+      size ? `${size} ${isWeight ? 'qadoqda' : "o'lchamda"} mavjud.` : '',
+      `Foydalanish: ${category.useUz}.`,
+      "Omborda bor — buyurtma bering, o'zingiz olib ketasiz yoki haydovchi orqali yetkazamiz."
+    ].filter(Boolean);
+
+    const ruParts = [
+      `${nameRu2} — ${pickRandom(category.ru)}.`,
+      model ? `Модель ${model}.` : '',
+      size ? `${sizeRu} ${isWeight ? 'в упаковке' : 'в размере'}.` : '',
+      `Применение: ${category.useRu}.`,
+      'Есть в наличии — оформите заказ: самовывоз или доставка с водителем.'
+    ].filter(Boolean);
+
+    return { uz: uzParts.join(' '), ru: ruParts.join(' ') };
+  }
+
+  function fillGeneratedDescription() {
+    const generated = describeProduct({
+      nameUz: refs.pfNameUz.value.trim(),
+      nameRu: refs.pfNameRu.value.trim(),
+      categoryId: refs.pfCategory.value
+    });
+    refs.pfDescUz.value = generated.uz;
+    refs.pfDescRu.value = generated.ru;
+    if (refs.productFormError) refs.productFormError.hidden = true;
+    showToast(AB.t('adminDescGenerated'));
   }
 
   async function translateToRu(source) {
@@ -1429,8 +1532,13 @@
     }
     const price = Number(refs.pfPrice.value);
     const stock = Number(refs.pfStock.value);
-    const descUz = refs.pfDescUz.value.trim();
+    let descUz = refs.pfDescUz.value.trim();
     let descRu = refs.pfDescRu.value.trim();
+    if (!descUz && !descRu) {
+      fillGeneratedDescription();
+      descUz = refs.pfDescUz.value.trim();
+      descRu = refs.pfDescRu.value.trim();
+    }
     if (descUz && !descRu) {
       try {
         descRu = await translateToRu(descUz);
@@ -1786,6 +1894,7 @@
     if (refs.tgDetectBtn) refs.tgDetectBtn.addEventListener('click', detectTelegramChat);
     if (refs.tgTestBtn) refs.tgTestBtn.addEventListener('click', testTelegram);
     if (refs.translateProductBtn) refs.translateProductBtn.addEventListener('click', translateProductFields);
+    if (refs.generateDescBtn) refs.generateDescBtn.addEventListener('click', fillGeneratedDescription);
     if (refs.translateCategoryBtn) refs.translateCategoryBtn.addEventListener('click', translateCategoryFields);
     refs.manageCategoriesBtn.addEventListener('click', openCategoryModal);
     refs.newCategoryBtn.addEventListener('click', resetCategoryForm);
