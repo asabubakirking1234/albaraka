@@ -51,7 +51,8 @@
       'okMethod', 'serviceBand', 'coDeliverySub', 'accountBtn', 'accountLabel', 'mobileAccountBtn',
       'authModal', 'authPhoneForm', 'authPhone', 'authPhoneSubmit', 'authCodeForm', 'authCode',
       'authCodeHint', 'authVerifySubmit', 'authResend', 'authChangePhone', 'authError', 'authDevCode',
-      'accountModal', 'accPhone', 'accOrdersList', 'accLogout', 'openState'
+      'accountModal', 'accPhone', 'accOrdersList', 'accLogout', 'openState',
+      'categoryGridAll', 'categoriesMoreBtn', 'categoriesModal'
     ].forEach((id) => {
       refs[id] = document.getElementById(id);
     });
@@ -235,32 +236,52 @@
     refs.serviceBand.hidden = !hasService;
   }
 
+  function categoryCard(category, counts) {
+    const count = counts.get(category.id) || 0;
+    return `
+      <button type="button" class="cat-card" data-category="${AB.esc(category.id)}">
+        <span class="cat-card__img">
+          <img src="${AB.esc(category.image || '/assets/img/box.svg')}" alt="" loading="lazy" width="320" height="250">
+        </span>
+        <span class="cat-card__body">
+          <span class="cat-card__name">${AB.esc(AB.catName(category.id))}</span>
+          <span class="cat-card__blurb">${AB.esc(AB.catBlurb(category.id))}</span>
+          <span class="cat-card__foot">
+            <span class="cat-card__count">${AB.esc(AB.t('catProducts', { n: count }))}</span>
+            <span class="cat-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </span>
+          </span>
+        </span>
+      </button>`;
+  }
+
   function renderCategories() {
     const counts = new Map();
     for (const product of state.products) {
       counts.set(product.category, (counts.get(product.category) || 0) + 1);
     }
-    refs.categoryGrid.innerHTML = state.categories
-      .map((category) => {
-        const count = counts.get(category.id) || 0;
-        return `
-          <button type="button" class="cat-card" data-category="${AB.esc(category.id)}">
-            <span class="cat-card__img">
-              <img src="${AB.esc(category.image || '/assets/img/box.svg')}" alt="" loading="lazy" width="320" height="250">
-            </span>
-            <span class="cat-card__body">
-              <span class="cat-card__name">${AB.esc(AB.catName(category.id))}</span>
-              <span class="cat-card__blurb">${AB.esc(AB.catBlurb(category.id))}</span>
-              <span class="cat-card__foot">
-                <span class="cat-card__count">${AB.esc(AB.t('catProducts', { n: count }))}</span>
-                <span class="cat-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
-                </span>
-              </span>
-            </span>
-          </button>`;
+    const cards = state.categories.map((category) => categoryCard(category, counts));
+    const isMobile = window.matchMedia('(max-width: 720px)').matches;
+    const previewCount = isMobile ? 4 : 6;
+
+    // preview: avval mahsuloti bor kategoriyalar
+    const preview = [...state.categories]
+      .sort((a, b) => {
+        const diff = (counts.get(b.id) || 0) - (counts.get(a.id) || 0);
+        return diff !== 0 ? diff : (a.sort || 0) - (b.sort || 0);
       })
-      .join('');
+      .slice(0, previewCount)
+      .map((category) => categoryCard(category, counts));
+
+    refs.categoryGrid.innerHTML = preview.join('');
+    if (refs.categoryGridAll) refs.categoryGridAll.innerHTML = cards.join('');
+    if (refs.categoriesMoreBtn) {
+      const hasMore = state.categories.length > previewCount;
+      refs.categoriesMoreBtn.hidden = !hasMore;
+      const label = refs.categoriesMoreBtn.querySelector('span');
+      if (label) label.textContent = AB.t('allCategoriesBtn', { n: state.categories.length });
+    }
   }
 
   function renderFooterCategories() {
@@ -1385,6 +1406,19 @@
       const card = event.target.closest('[data-category]');
       if (card) setCategory(card.dataset.category, { scroll: true });
     });
+
+    if (refs.categoriesMoreBtn) {
+      refs.categoriesMoreBtn.addEventListener('click', () => openDialog(refs.categoriesModal));
+    }
+
+    if (refs.categoryGridAll) {
+      refs.categoryGridAll.addEventListener('click', (event) => {
+        const card = event.target.closest('[data-category]');
+        if (!card) return;
+        if (refs.categoriesModal.open) refs.categoriesModal.close();
+        setCategory(card.dataset.category, { scroll: true });
+      });
+    }
 
     refs.footerCategories.addEventListener('click', (event) => {
       const button = event.target.closest('[data-category]');

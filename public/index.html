@@ -193,6 +193,11 @@
           <p class="section-head__sub" data-i18n="catsSub">Kerakli bo'limni tanlang — qolganini biz tayyorlab qo'yamiz.</p>
         </div>
         <div class="cat-grid" id="categoryGrid" aria-live="polite"></div>
+
+        <button type="button" class="cats-more" id="categoriesMoreBtn" hidden>
+          <span>Barcha kategoriyalar</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+        </button>
       </div>
     </section>
 
@@ -692,6 +697,17 @@
       <div class="acc-actions">
         <button type="button" class="btn btn--ghost" id="accLogout" data-i18n="accLogout">Chiqish</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="categoriesModal" aria-labelledby="catsTitle">
+    <div class="modal__card modal__card--cats">
+      <button type="button" class="modal__close" data-close-dialog aria-label="Yopish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span data-i18n="navCatalog">Katalog</span></p>
+      <h2 id="catsTitle" data-i18n="categoriesTitle">Barcha kategoriyalar</h2>
+      <div class="cat-grid cat-grid--modal" id="categoryGridAll"></div>
     </div>
   </dialog>
 
