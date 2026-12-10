@@ -14,8 +14,8 @@ export const defaultSettings = {
     ru: 'Рядом с частной школой Odil School'
   },
   hours: {
-    uz: 'Har kuni 08:00–20:00; juma kuni juma namozidan keyin',
-    ru: 'Ежедневно 08:00–20:00; пятница — после джума-намаза'
+    uz: 'Har kuni 08:00–20:00; juma kuni juma namozidan keyin yopiq',
+    ru: 'Ежедневно 08:00–20:00; пятница — после джума-намаза закрыто'
   },
   pickupNote: {
     uz: "Buyurtmani saytda qoldiring — tayyor bo'lgach, do'kondan olib ketasiz yoki haydovchi bilan kelishib yetkazasiz.",
