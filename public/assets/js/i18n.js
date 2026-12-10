@@ -886,6 +886,8 @@
 
   const UNITS = {
     dona: { uz: 'dona', ru: 'шт' },
+    kg: { uz: 'kg', ru: 'кг' },
+    tonna: { uz: 'tonna', ru: 'т' },
     qop: { uz: 'qop', ru: 'меш.' },
     metr: { uz: 'm', ru: 'м' },
     litr: { uz: 'l', ru: 'л' },

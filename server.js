@@ -27,7 +27,7 @@ import { sendTelegramMessage, fetchTelegramChatId, formatOrderMessage } from './
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
-const UNITS = new Set(['dona', 'qop', 'metr', 'litr', 'banka', 'toplm', 'list', 'xizmat', 'rulon']);
+const UNITS = new Set(['dona', 'kg', 'tonna', 'qop', 'metr', 'litr', 'banka', 'toplm', 'list', 'xizmat', 'rulon']);
 const STATUSES = new Set(['new', 'confirmed', 'ready', 'completed', 'cancelled']);
 const MAX_BODY = 6 * 1024 * 1024;
 

@@ -161,6 +161,7 @@
     const RU_UNITS = {
       kg: 'кг', g: 'г', l: 'л', ml: 'мл', mm: 'мм', sm: 'см', m: 'м',
       qop: 'мешок', metr: 'метр', litr: 'литр', dona: 'шт', rulon: 'рулон',
+      tonna: 'т',
       list: 'лист', banka: 'банка'
     };
     const sizeRu = sizeMatch
