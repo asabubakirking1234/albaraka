@@ -135,7 +135,7 @@
   <rect x="700" y="430" width="5" height="40" rx="2.5" fill="#e7622a"/>
   <g transform="translate(638 360)">
     <text x="0" y="0" fill="#f8f3e8" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="1.8">OPEN</text>
-    <text x="0" y="16" fill="#c9c1b2" font-family="Arial,Helvetica,sans-serif" font-size="7" letter-spacing="1">08:00 — 19:00</text>
+    <text x="0" y="16" fill="#c9c1b2" font-family="Arial,Helvetica,sans-serif" font-size="7" letter-spacing="1">08:00 — 20:00</text>
   </g>
 
   <!-- base -->
