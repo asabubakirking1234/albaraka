@@ -596,8 +596,10 @@
       refs.footerPhone3.hidden = !settings.phone3;
     }
 
-    if (refs.aboutAddress) refs.aboutAddress.textContent = address;
-    if (refs.footerAddress) refs.footerAddress.textContent = address;
+    const addressWithLandmark = landmark ? `${address} (${landmark})` : address;
+
+    if (refs.aboutAddress) refs.aboutAddress.textContent = addressWithLandmark;
+    if (refs.footerAddress) refs.footerAddress.textContent = addressWithLandmark;
     if (refs.aboutHours) refs.aboutHours.textContent = hours;
     if (refs.footerHours) refs.footerHours.textContent = hours;
 
@@ -605,7 +607,7 @@
     if (topbarHours) topbarHours.textContent = hours;
 
     if (refs.pickupHoursHint) refs.pickupHoursHint.textContent = AB.t('coPickupHint', { hours });
-    if (refs.summaryAddress) refs.summaryAddress.textContent = landmark || address;
+    if (refs.summaryAddress) refs.summaryAddress.textContent = addressWithLandmark;
     if (refs.summaryHours) refs.summaryHours.textContent = hours;
   }
 

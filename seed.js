@@ -10,12 +10,12 @@ export const defaultSettings = {
     ru: 'Андижанская область, город Кургантепа, улица Андижанская'
   },
   landmark: {
-    uz: '',
-    ru: ''
+    uz: "Odil School xususiy maktabi oldidan",
+    ru: 'Рядом с частной школой Odil School'
   },
   hours: {
-    uz: 'Har kuni 08:00–20:00, juma — juma namozidan keyin',
-    ru: 'Ежедневно 08:00–20:00, пятница — после джума-намаза'
+    uz: 'Har kuni 08:00–20:00; juma kuni juma namozidan keyin',
+    ru: 'Ежедневно 08:00–20:00; пятница — после джума-намаза'
   },
   pickupNote: {
     uz: "Buyurtmani saytda qoldiring — tayyor bo'lgach, do'kondan olib ketasiz yoki haydovchi bilan kelishib yetkazasiz.",
