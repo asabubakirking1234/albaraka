@@ -39,6 +39,49 @@ function sendJson(res, status, payload, extraHeaders = {}) {
   res.end(body);
 }
 
+function decodeEntities(value) {
+  return String(value)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ');
+}
+
+// Uzbek -> Russian translation for the seller panel. Tries MyMemory first,
+// then Google's public endpoint as a fallback. Returns '' when both fail.
+async function translateText(source, from = 'uz', to = 'ru') {
+  const langpair = `${from}|${to}`;
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(source)}&langpair=${encodeURIComponent(langpair)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (res.ok) {
+      const data = await res.json();
+      const out = decodeEntities(data?.responseData?.translatedText || '').trim();
+      if (out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) return out;
+    }
+  } catch {
+    /* fall through */
+  }
+
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(source)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.[0])) {
+        const out = data[0].map((part) => (Array.isArray(part) ? part[0] || '' : '')).join('').trim();
+        if (out) return out;
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+
+  return '';
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -737,6 +780,16 @@ async function handleApi(req, res, url) {
       };
       saveDb();
       return sendJson(res, 200, { ok: true, settings: db.settings });
+    }
+
+    if (pathname === '/api/admin/translate' && method === 'POST') {
+      const body = await readBody(req);
+      const source = text(body.text, 900, { required: true, min: 1 });
+      const translated = await translateText(source);
+      if (!translated) {
+        throw new ApiError(502, 'translate_failed', 'Translation service is unavailable');
+      }
+      return sendJson(res, 200, { translated });
     }
 
     if (pathname === '/api/admin/password' && method === 'POST') {

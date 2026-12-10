@@ -46,6 +46,7 @@
       'productForm', 'imageDrop', 'productImagePreview', 'productImageInput', 'chooseImageBtn',
       'pfNameUz', 'pfNameRu', 'pfCategory', 'pfUnit', 'pfPrice', 'pfStock', 'pfDescUz',
       'pfDescRu', 'pfActive', 'pfActiveText', 'productFormError', 'saveProductBtn',
+      'translateProductBtn', 'translateCategoryBtn',
       'manageCategoriesBtn', 'categoryModal', 'categoryList', 'categoryForm', 'categoryFormTitle',
       'newCategoryBtn', 'cancelCategoryEdit', 'cfNameUz', 'cfNameRu', 'cfBlurbUz', 'cfBlurbRu',
       'categoryImagePreview', 'categoryImageInput', 'chooseCategoryImageBtn', 'categoryFormError',
@@ -89,6 +90,70 @@
       throw error;
     }
     return data;
+  }
+
+  async function translateToRu(source) {
+    const value = String(source || '').trim();
+    if (!value) return '';
+    const data = await api('/api/admin/translate', {
+      method: 'POST',
+      body: JSON.stringify({ text: value })
+    });
+    return (data?.translated || '').trim();
+  }
+
+  async function translateProductFields() {
+    const nameUz = refs.pfNameUz.value.trim();
+    const descUz = refs.pfDescUz.value.trim();
+    if (nameUz.length < 2) {
+      refs.productFormError.hidden = false;
+      refs.productFormError.textContent = AB.t('adminTranslateNeedUz');
+      refs.pfNameUz.focus();
+      return;
+    }
+    refs.productFormError.hidden = true;
+    setBusy(refs.translateProductBtn, true, 'adminAutoTranslate', 'adminTranslating');
+    try {
+      const nameRu = await translateToRu(nameUz);
+      if (nameRu) refs.pfNameRu.value = nameRu;
+      if (descUz) {
+        const descRu = await translateToRu(descUz);
+        if (descRu) refs.pfDescRu.value = descRu;
+      }
+      showToast(AB.t('adminTranslated'));
+    } catch {
+      refs.productFormError.hidden = false;
+      refs.productFormError.textContent = AB.t('adminTranslateFailed');
+    } finally {
+      setBusy(refs.translateProductBtn, false, 'adminAutoTranslate', 'adminTranslating');
+    }
+  }
+
+  async function translateCategoryFields() {
+    const nameUz = refs.cfNameUz.value.trim();
+    const blurbUz = refs.cfBlurbUz.value.trim();
+    if (nameUz.length < 2) {
+      refs.categoryFormError.hidden = false;
+      refs.categoryFormError.textContent = AB.t('adminTranslateNeedUz');
+      refs.cfNameUz.focus();
+      return;
+    }
+    refs.categoryFormError.hidden = true;
+    setBusy(refs.translateCategoryBtn, true, 'adminAutoTranslate', 'adminTranslating');
+    try {
+      const nameRu = await translateToRu(nameUz);
+      if (nameRu) refs.cfNameRu.value = nameRu;
+      if (blurbUz) {
+        const blurbRu = await translateToRu(blurbUz);
+        if (blurbRu) refs.cfBlurbRu.value = blurbRu;
+      }
+      showToast(AB.t('adminTranslated'));
+    } catch {
+      refs.categoryFormError.hidden = false;
+      refs.categoryFormError.textContent = AB.t('adminTranslateFailed');
+    } finally {
+      setBusy(refs.translateCategoryBtn, false, 'adminAutoTranslate', 'adminTranslating');
+    }
   }
 
   function showToast(message, isError = false) {
@@ -731,17 +796,35 @@
     event.preventDefault();
     refs.categoryFormError.hidden = true;
     const nameUz = refs.cfNameUz.value.trim();
-    const nameRu = refs.cfNameRu.value.trim();
+    let nameRu = refs.cfNameRu.value.trim();
+    if (nameUz.length >= 2 && nameRu.length < 2) {
+      try {
+        nameRu = await translateToRu(nameUz);
+        if (nameRu) refs.cfNameRu.value = nameRu;
+      } catch {
+        /* translation is best effort */
+      }
+    }
     if (nameUz.length < 2 || nameRu.length < 2) {
       refs.categoryFormError.hidden = false;
       refs.categoryFormError.textContent = AB.t('adminRequired');
       return;
     }
+    const blurbUz = refs.cfBlurbUz.value.trim();
+    let blurbRu = refs.cfBlurbRu.value.trim();
+    if (blurbUz && !blurbRu) {
+      try {
+        blurbRu = await translateToRu(blurbUz);
+        if (blurbRu) refs.cfBlurbRu.value = blurbRu;
+      } catch {
+        /* translation is best effort */
+      }
+    }
     const payload = {
       nameUz,
       nameRu,
-      blurbUz: refs.cfBlurbUz.value.trim(),
-      blurbRu: refs.cfBlurbRu.value.trim()
+      blurbUz,
+      blurbRu
     };
     if (state.categoryImageData) payload.imageData = state.categoryImageData;
     setBusy(refs.saveCategoryBtn, true, 'adminSave', 'adminSaving');
@@ -1222,9 +1305,27 @@
     event.preventDefault();
     refs.productFormError.hidden = true;
     const nameUz = refs.pfNameUz.value.trim();
-    const nameRu = refs.pfNameRu.value.trim();
+    let nameRu = refs.pfNameRu.value.trim();
+    if (nameUz.length >= 2 && nameRu.length < 2) {
+      try {
+        nameRu = await translateToRu(nameUz);
+        if (nameRu) refs.pfNameRu.value = nameRu;
+      } catch {
+        /* translation is best effort */
+      }
+    }
     const price = Number(refs.pfPrice.value);
     const stock = Number(refs.pfStock.value);
+    const descUz = refs.pfDescUz.value.trim();
+    let descRu = refs.pfDescRu.value.trim();
+    if (descUz && !descRu) {
+      try {
+        descRu = await translateToRu(descUz);
+        if (descRu) refs.pfDescRu.value = descRu;
+      } catch {
+        /* translation is best effort */
+      }
+    }
     if (
       nameUz.length < 2 ||
       nameRu.length < 2 ||
@@ -1243,8 +1344,8 @@
     const payload = {
       nameUz,
       nameRu,
-      descUz: refs.pfDescUz.value.trim(),
-      descRu: refs.pfDescRu.value.trim(),
+      descUz,
+      descRu,
       category: refs.pfCategory.value,
       unit: refs.pfUnit.value,
       price,
@@ -1561,6 +1662,8 @@
     });
 
     refs.addProductBtn.addEventListener('click', () => openProductModal());
+    if (refs.translateProductBtn) refs.translateProductBtn.addEventListener('click', translateProductFields);
+    if (refs.translateCategoryBtn) refs.translateCategoryBtn.addEventListener('click', translateCategoryFields);
     refs.manageCategoriesBtn.addEventListener('click', openCategoryModal);
     refs.newCategoryBtn.addEventListener('click', resetCategoryForm);
     refs.cancelCategoryEdit.addEventListener('click', resetCategoryForm);
