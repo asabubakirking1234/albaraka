@@ -1,0 +1,47 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Metizlar — shayba, gayka, bolt, anker">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#e2e8e4"/><stop offset="0.5" stop-color="#b6c1bb"/><stop offset="1" stop-color="#7d8b84"/>
+    </linearGradient>
+    <linearGradient id="steel2" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#cfd8d3"/><stop offset="1" stop-color="#8b9a92"/>
+    </linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c5d52"/><stop offset="1" stop-color="#1d2922"/>
+    </linearGradient>
+    <filter id="sh" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#1d2922" flood-opacity=".22"/>
+    </filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+
+  <ellipse cx="400" cy="690" rx="250" ry="26" fill="#cdc4b2" opacity=".55" filter="url(#blur)"/>
+
+  <!-- shayba (orqada) -->
+  <g filter="url(#sh)">
+    <circle cx="250" cy="470" r="150" fill="url(#steel)"/>
+    <circle cx="250" cy="470" r="66" fill="#7f8d86"/>
+    <circle cx="250" cy="470" r="56" fill="#5d6b64"/>
+    <path d="M150 360a150 150 0 0 1 200-20" fill="none" stroke="#f1f5f2" stroke-width="10" opacity=".5"/>
+  </g>
+
+  <!-- gayka -->
+  <g filter="url(#sh)" transform="translate(470 560)">
+    <polygon points="0,-120 104,-60 104,60 0,120 -104,60 -104,-60" fill="url(#steel2)"/>
+    <circle cx="0" cy="0" r="52" fill="#6d7b74"/>
+    <circle cx="0" cy="0" r="42" fill="#2c3a34"/>
+    <polygon points="0,-104 88,-52 88,52 0,104" fill="#fffdf8" opacity=".16"/>
+  </g>
+
+  <!-- bolt -->
+  <g filter="url(#sh)" transform="rotate(-32 520 330)">
+    <rect x="500" y="150" width="52" height="230" rx="8" fill="url(#steel2)"/>
+    <g stroke="#6d7b74" stroke-width="7" opacity=".75">
+      <path d="M500 190h52M500 220h52M500 250h52M500 280h52M500 310h52M500 340h52"/>
+    </g>
+    <polygon points="526,380 500,150 526,110 552,150" fill="#9aa8a1" opacity="0"/>
+    <polygon points="526,380 508,392 544,392" fill="#8b9a92"/>
+    <path d="M452 96h148v58H452z" fill="url(#steel)"/>
+    <path d="M470 96v58M500 96v58M530 96v58M560 96v58" stroke="#6d7b74" stroke-width="6" opacity=".6"/>
+  </g>
+</svg>
