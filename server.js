@@ -1138,6 +1138,9 @@ async function handleApi(req, res, url) {  const { pathname } = url;
           uz: text(body.hoursUz, 120, { required: true, min: 3 }),
           ru: text(body.hoursRu, 120, { required: true, min: 3 })
         },
+        shopStatus: ['auto', 'open', 'closed'].includes(body.shopStatus)
+          ? body.shopStatus
+          : db.settings?.shopStatus || 'auto',
         pickupNote: {
           uz: text(body.pickupNoteUz, 400),
           ru: text(body.pickupNoteRu, 400)
@@ -1155,6 +1158,17 @@ async function handleApi(req, res, url) {  const { pathname } = url;
         throw new ApiError(502, 'translate_failed', 'Translation service is unavailable');
       }
       return sendJson(res, 200, { translated });
+    }
+
+    if (pathname === '/api/admin/shop-status' && method === 'POST') {
+      const body = await readBody(req);
+      const status = String(body.status || '');
+      if (!['auto', 'open', 'closed'].includes(status)) {
+        throw new ApiError(400, 'validation', 'Unknown status');
+      }
+      db.settings.shopStatus = status;
+      saveDb();
+      return sendJson(res, 200, { ok: true, shopStatus: status });
     }
 
     if (pathname === '/api/admin/password' && method === 'POST') {

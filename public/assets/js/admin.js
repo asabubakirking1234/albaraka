@@ -49,7 +49,7 @@
       'translateProductBtn', 'translateCategoryBtn', 'generateDescBtn',
       'exportProductsBtn', 'importProductsBtn', 'importProductsInput',
       'telegramForm', 'tgToken', 'tgChatId', 'tgDetectBtn', 'tgTestBtn', 'tgSaveBtn',
-      'telegramError', 'telegramStatus',
+      'telegramError', 'telegramStatus', 'shopStatusSwitch',
       'manageCategoriesBtn', 'categoryModal', 'categoryList', 'categoryForm', 'categoryFormTitle',
       'newCategoryBtn', 'cancelCategoryEdit', 'cfNameUz', 'cfNameRu', 'cfBlurbUz', 'cfBlurbRu',
       'categoryImagePreview', 'categoryImageInput', 'chooseCategoryImageBtn', 'categoryFormError',
@@ -691,6 +691,30 @@
     refs.stHoursRu.value = settings.hours?.ru || '';
     refs.stPickupUz.value = settings.pickupNote?.uz || '';
     refs.stPickupRu.value = settings.pickupNote?.ru || '';
+    markShopStatus(settings.shopStatus || 'auto');
+  }
+
+  function markShopStatus(status) {
+    if (!refs.shopStatusSwitch) return;
+    for (const button of refs.shopStatusSwitch.querySelectorAll('[data-shop-status]')) {
+      button.classList.toggle('is-active', button.dataset.shopStatus === status);
+    }
+  }
+
+  async function setShopStatus(status) {
+    markShopStatus(status);
+    try {
+      await api('/api/admin/shop-status', {
+        method: 'POST',
+        body: JSON.stringify({ status })
+      });
+      if (state.settings) state.settings.shopStatus = status;
+      const labels = { auto: 'adminStatusSavedAuto', open: 'adminStatusSavedOpen', closed: 'adminStatusSavedClosed' };
+      showToast(AB.t(labels[status] || 'adminSettingsSaved'));
+    } catch (error) {
+      showToast(error.message || AB.t('errGeneric'), true);
+      markShopStatus(state.settings?.shopStatus || 'auto');
+    }
   }
 
   function populatePickers() {
@@ -1687,7 +1711,8 @@
       hoursUz: refs.stHoursUz.value.trim(),
       hoursRu: refs.stHoursRu.value.trim(),
       pickupNoteUz: refs.stPickupUz.value.trim(),
-      pickupNoteRu: refs.stPickupRu.value.trim()
+      pickupNoteRu: refs.stPickupRu.value.trim(),
+      shopStatus: state.settings?.shopStatus || 'auto'
     };
     if (!payload.phone || !payload.addressUz || !payload.addressRu || !payload.hoursUz || !payload.hoursRu) {
       refs.settingsError.hidden = false;
@@ -1889,6 +1914,12 @@
       refs.telegramForm.addEventListener('submit', (event) => {
         event.preventDefault();
         saveTelegram();
+      });
+    }
+    if (refs.shopStatusSwitch) {
+      refs.shopStatusSwitch.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-shop-status]');
+        if (button) setShopStatus(button.dataset.shopStatus);
       });
     }
     if (refs.tgSaveBtn) refs.tgSaveBtn.addEventListener('click', saveTelegram);

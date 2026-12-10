@@ -3158,3 +3158,33 @@ h1, h2, h3, h4, p {
   color: #c4762a;
   font-weight: 600;
 }
+
+/* do'kon holati tugmalari */
+.status-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-opt {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #d8d1c2;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #4d584f;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.status-opt:hover { border-color: #b9af9a; }
+
+.status-opt.is-active {
+  background: #1d2922;
+  border-color: #1d2922;
+  color: #f8f3e8;
+}
+
+.status-opt.is-active[data-shop-status="closed"] { background: #b5432a; border-color: #b5432a; }
+.status-opt.is-active[data-shop-status="open"] { background: #2f6b46; border-color: #2f6b46; }

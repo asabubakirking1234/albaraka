@@ -337,6 +337,15 @@
                   <span data-i18n="adminHoursRu">Ish vaqti (ruscha)</span>
                   <input type="text" id="stHoursRu" maxlength="120" required>
                 </label>
+                <div class="admin-field admin-field--full">
+                  <span data-i18n="adminShopStatus">Saytda «ochiq / yopiq» ko'rinishi</span>
+                  <div class="status-switch" id="shopStatusSwitch" role="group">
+                    <button type="button" class="status-opt" data-shop-status="auto" data-i18n="adminStatusAuto">Avtomatik (ish vaqti bo'yicha)</button>
+                    <button type="button" class="status-opt" data-shop-status="open" data-i18n="adminStatusOpen">Doim ochiq</button>
+                    <button type="button" class="status-opt" data-shop-status="closed" data-i18n="adminStatusClosed">Yopiq</button>
+                  </div>
+                  <p class="admin-hint" data-i18n="adminShopStatusHint">«Yopiq» tanlansa, saytda qizil «Hozir yopiq» ko'rinadi — ish vaqtidan qat'i nazar.</p>
+                </div>
                 <label class="admin-field admin-field--full">
                   <span data-i18n="adminPickupNoteUz">Olib ketish izohi (o'zbekcha)</span>
                   <textarea id="stPickupUz" rows="2" maxlength="400"></textarea>

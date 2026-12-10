@@ -677,7 +677,8 @@
     // Friday: the shop closes after the juma prayer (~13:00).
     if (now.getDay() === 5) closeAt = Math.min(closeAt, 13 * 60);
 
-    const isOpen = minutes >= openAt && minutes < closeAt;
+    const manual = state.settings?.shopStatus || 'auto';
+    const isOpen = manual === 'open' ? true : manual === 'closed' ? false : minutes >= openAt && minutes < closeAt;
     refs.openState.hidden = false;
     refs.openState.classList.toggle('is-open', isOpen);
     refs.openState.classList.toggle('is-closed', !isOpen);
