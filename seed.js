@@ -6,16 +6,16 @@ export const defaultSettings = {
   phone2: '+998 71 200 40 40',
   phone3: '',
   address: {
-    uz: "Toshkent sh., Chilonzor tumani, Bunyodkor ko'chasi, 12-uy",
-    ru: 'г. Ташкент, Чиланзарский район, ул. Бунёдкор, дом 12'
+    uz: "Andijon viloyati, Qo'rg'ontepa shahar, Andijon ko'chasi",
+    ru: 'Андижанская область, город Кургантепа, улица Андижанская'
   },
   landmark: {
-    uz: "Yangi Chilonzor bozori ro'parasida",
-    ru: 'Напротив рынка Новый Чиланзар'
+    uz: '',
+    ru: ''
   },
   hours: {
-    uz: 'Dushanba–Shanba, 08:00–19:00',
-    ru: 'Понедельник–Суббота, 08:00–19:00'
+    uz: 'Har kuni 08:00–20:00, juma — juma namozidan keyin',
+    ru: 'Ежедневно 08:00–20:00, пятница — после джума-намаза'
   },
   pickupNote: {
     uz: "Buyurtmani saytda qoldiring — tayyor bo'lgach, do'kondan olib ketasiz yoki haydovchi bilan kelishib yetkazasiz.",

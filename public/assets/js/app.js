@@ -619,8 +619,8 @@
       description.setAttribute(
         'content',
         isRu
-          ? 'Al Baraka — цемент, краски, сантехника, гипс и электрика. Онлайн-каталог, актуальные остатки, самовывоз или доставка с водителем. Ташкент, Чиланзар.'
-          : "Al Baraka Qurilish Mollari — sement, bo'yoq, santexnika, gips va elektrotexnika. Onlayn katalog, real vaqtdagi qoldiq, olib ketish yoki haydovchi orqali yetkazish. Toshkent, Chilonzor."
+          ? 'Al Baraka — цемент, краски, сантехника, гипс и электрика. Онлайн-каталог, актуальные остатки, самовывоз или доставка с водителем. Андижанская область, Кургантепа.'
+          : "Al Baraka Qurilish Mollari — sement, bo'yoq, santexnika, gips va elektrotexnika. Onlayn katalog, real vaqtdagi qoldiq, olib ketish yoki haydovchi orqali yetkazish. Andijon viloyati, Qo'rg'ontepa."
       );
     }
   }
