@@ -717,6 +717,7 @@ async function handleApi(req, res, url) {
       db.settings = {
         phone,
         phone2: text(body.phone2, 30),
+        phone3: text(body.phone3, 30),
         address: {
           uz: text(body.addressUz, 180, { required: true, min: 3 }),
           ru: text(body.addressRu, 180, { required: true, min: 3 })

@@ -40,7 +40,7 @@
       'okTotal', 'okTrackBtn', 'okPhoneLink', 'trackModal', 'trackForm', 'trackBtn', 'trackCode',
       'trackPhone', 'trackSubmit', 'trackError', 'trackResult', 'toastRegion', 'topbarPhone',
       'mobilePhone', 'aboutPhone', 'aboutPhoneCard', 'aboutAddress', 'aboutHours', 'footerPhone',
-      'footerPhone2', 'footerAddress', 'footerHours', 'footerCategories', 'trTitle',
+      'footerPhone2', 'footerPhone3', 'footerAddress', 'footerHours', 'footerCategories', 'trTitle',
       'categoryCount', 'driverList', 'driverCount', 'deliveryStorePhoneLink', 'coFulfillmentPickup',
       'coFulfillmentDelivery', 'coDeliveryOption', 'deliveryPanel', 'coDriverList', 'coDriver',
       'coDriverPhoneRow', 'coDriverPhone', 'coDeliveryNoDrivers', 'coAddressLabel', 'coAddressHint',
@@ -588,6 +588,12 @@
       refs.footerPhone2.textContent = settings.phone2 || '';
       refs.footerPhone2.href = phoneHref(settings.phone2 || '');
       refs.footerPhone2.hidden = !settings.phone2;
+    }
+
+    if (refs.footerPhone3) {
+      refs.footerPhone3.textContent = settings.phone3 || '';
+      refs.footerPhone3.href = phoneHref(settings.phone3 || '');
+      refs.footerPhone3.hidden = !settings.phone3;
     }
 
     if (refs.aboutAddress) refs.aboutAddress.textContent = address;

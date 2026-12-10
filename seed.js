@@ -4,6 +4,7 @@
 export const defaultSettings = {
   phone: '+998 90 123 45 67',
   phone2: '+998 71 200 40 40',
+  phone3: '',
   address: {
     uz: "Toshkent sh., Chilonzor tumani, Bunyodkor ko'chasi, 12-uy",
     ru: 'г. Ташкент, Чиланзарский район, ул. Бунёдкор, дом 12'

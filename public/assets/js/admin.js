@@ -39,7 +39,7 @@
       'statTodaySub', 'statRevenue', 'statLowStock', 'statProductsCount', 'navNewBadge',
       'ordersCountBadge', 'orderStatusChips', 'orderSearch', 'ordersList', 'refreshOrders',
       'productsCountBadge', 'productSearch', 'productCategoryFilter', 'productsBody',
-      'productsEmpty', 'addProductBtn', 'settingsForm', 'stPhone', 'stPhone2', 'stAddressUz',
+      'productsEmpty', 'addProductBtn', 'settingsForm', 'stPhone', 'stPhone2', 'stPhone3', 'stAddressUz',
       'stAddressRu', 'stLandmarkUz', 'stLandmarkRu', 'stHoursUz', 'stHoursRu', 'stPickupUz',
       'stPickupRu', 'settingsError', 'saveSettingsBtn', 'passwordForm', 'pwCurrent', 'pwNew',
       'pwRepeat', 'passwordError', 'changePasswordBtn', 'productModal', 'productModalTitle',
@@ -510,6 +510,7 @@
     if (!settings) return;
     refs.stPhone.value = settings.phone || '';
     refs.stPhone2.value = settings.phone2 || '';
+    refs.stPhone3.value = settings.phone3 || '';
     refs.stAddressUz.value = settings.address?.uz || '';
     refs.stAddressRu.value = settings.address?.ru || '';
     refs.stLandmarkUz.value = settings.landmark?.uz || '';
@@ -1355,6 +1356,7 @@
     const payload = {
       phone: refs.stPhone.value.trim(),
       phone2: refs.stPhone2.value.trim(),
+      phone3: refs.stPhone3.value.trim(),
       addressUz: refs.stAddressUz.value.trim(),
       addressRu: refs.stAddressRu.value.trim(),
       landmarkUz: refs.stLandmarkUz.value.trim(),
