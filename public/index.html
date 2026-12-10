@@ -58,6 +58,10 @@
       </nav>
 
       <div class="header__actions">
+        <button type="button" class="account-btn" id="accountBtn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0"></path></svg>
+          <span id="accountLabel" data-i18n="accountLogin">Kirish</span>
+        </button>
         <button type="button" class="track-btn" id="trackBtn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
           <span data-i18n="trackOrder">Buyurtmani tekshirish</span>
@@ -84,6 +88,7 @@
       <a href="#contacts" data-i18n="navContact">Aloqa</a>
     </nav>
     <div class="mobile-nav__bottom">
+      <button type="button" class="mobile-nav__track" id="mobileAccountBtn" data-i18n="accountLogin">Kirish</button>
       <button type="button" class="mobile-nav__track" data-open-track data-i18n="trackOrder">Buyurtmani tekshirish</button>
       <a class="mobile-nav__phone" id="mobilePhone" href="tel:+998901234567">+998 90 123 45 67</a>
     </div>
@@ -633,6 +638,60 @@
       </form>
       <div class="form-error" id="trackError" hidden></div>
       <div class="track-result" id="trackResult" hidden></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="authModal" aria-labelledby="authTitle">
+    <div class="modal__card modal__card--auth">
+      <button type="button" class="modal__close" data-close-dialog aria-label="Yopish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span data-i18n="accountLogin">Kirish</span></p>
+      <h2 id="authTitle" data-i18n="authTitle">Telefon raqam bilan kirish</h2>
+      <p class="modal__sub" data-i18n="authSub">Raqamingizni kiriting — tasdiqlash kodini yuboramiz.</p>
+
+      <form class="auth-form" id="authPhoneForm" novalidate>
+        <label class="field">
+          <span class="field__label" data-i18n="authPhoneLabel">Telefon raqam</span>
+          <input type="tel" id="authPhone" placeholder="+998 90 123 45 67" autocomplete="tel" maxlength="30" required>
+        </label>
+        <button type="submit" class="btn btn--primary" id="authPhoneSubmit">
+          <span data-i18n="authSendCode">Kod yuborish</span>
+        </button>
+      </form>
+
+      <form class="auth-form" id="authCodeForm" novalidate hidden>
+        <p class="auth-hint" id="authCodeHint"></p>
+        <label class="field">
+          <span class="field__label" data-i18n="authCodeLabel">SMS kod</span>
+          <input type="text" id="authCode" class="auth-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required>
+        </label>
+        <button type="submit" class="btn btn--primary" id="authVerifySubmit">
+          <span data-i18n="authVerify">Tasdiqlash</span>
+        </button>
+        <div class="auth-actions">
+          <button type="button" class="auth-link" id="authResend" data-i18n="authResend">Kodni qayta yuborish</button>
+          <button type="button" class="auth-link" id="authChangePhone" data-i18n="authChangePhone">Raqamni o'zgartirish</button>
+        </div>
+      </form>
+
+      <div class="form-error" id="authError" hidden></div>
+      <p class="auth-dev" id="authDevCode" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="accountModal" aria-labelledby="accTitle">
+    <div class="modal__card modal__card--account">
+      <button type="button" class="modal__close" data-close-dialog aria-label="Yopish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span data-i18n="accountMy">Mening akkauntim</span></p>
+      <h2 id="accTitle" data-i18n="accOrders">Buyurtmalarim</h2>
+      <p class="modal__sub" id="accPhone"></p>
+      <div class="acc-orders" id="accOrdersList"></div>
+      <div class="acc-actions">
+        <button type="button" class="btn btn--ghost" id="accLogout" data-i18n="accLogout">Chiqish</button>
+      </div>
     </div>
   </dialog>
 

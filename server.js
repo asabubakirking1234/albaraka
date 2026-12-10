@@ -12,6 +12,17 @@ import {
   recordFailedLogin,
   clearLoginAttempts
 } from './lib/auth.js';
+import {
+  normalizeDigits,
+  formatPhone,
+  validPhone,
+  requestCode,
+  verifyCode,
+  createCustomerSession,
+  readCustomerSession,
+  destroyCustomerSession
+} from './lib/customers.js';
+import { sendSmsCode, devModeAllowed, smsConfigured } from './lib/sms.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -320,6 +331,31 @@ function setSessionCookie(res, token, maxAge) {
   );
 }
 
+function setCustomerCookie(res, token, maxAge) {
+  const secure = process.env.SECURE_COOKIES === '1' ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `ab_cid=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`
+  );
+}
+
+function fullDigits(value) {
+  const digits = normalizeDigits(value);
+  return digits.length === 9 ? `998${digits}` : digits;
+}
+
+function publicCustomer(customer) {
+  return {
+    id: customer.id,
+    phone: customer.phone,
+    phoneDigits: customer.phoneDigits,
+    name: customer.name || '',
+    address: customer.address || '',
+    createdAt: customer.createdAt,
+    lastLoginAt: customer.lastLoginAt || null
+  };
+}
+
 async function handleApi(req, res, url) {
   const { pathname } = url;
   const method = req.method;
@@ -357,6 +393,114 @@ async function handleApi(req, res, url) {
       authed: Boolean(session),
       username: session?.username || null
     });
+  }
+
+  // ---------- customer accounts: phone + SMS code ----------
+  if (pathname === '/api/auth/request-code' && method === 'POST') {
+    const body = await readBody(req);
+    const { digits } = normalizePhone(body.phone);
+    const full = fullDigits(digits);
+    if (!validPhone(full)) throw new ApiError(400, 'phone_invalid', 'Invalid phone number');
+
+    const result = requestCode(full, clientIp(req));
+    if (!result.ok) {
+      if (result.error === 'too_soon') {
+        throw new ApiError(429, 'too_soon', 'Code was sent recently', {
+          retryAfter: result.retryAfter
+        });
+      }
+      throw new ApiError(429, 'too_many_requests', 'Too many code requests. Try again later.');
+    }
+
+    const delivery = await sendSmsCode(full, result.code);
+    const payload = {
+      ok: true,
+      phone: formatPhone(full),
+      sent: delivery.sent,
+      retryAfter: result.retryAfter
+    };
+    // When no SMS provider is connected yet, the code is shown in the UI so the
+    // flow can be tested. Set SMS_DEV_MODE=0 in production to disable this.
+    if (!delivery.sent && devModeAllowed()) payload.devCode = result.code;
+    return sendJson(res, 200, payload);
+  }
+
+  if (pathname === '/api/auth/verify' && method === 'POST') {
+    const body = await readBody(req);
+    const { digits } = normalizePhone(body.phone);
+    const full = fullDigits(digits);
+    const result = verifyCode(full, body.code);
+    if (!result.ok) {
+      const messages = {
+        code_expired: 'Code expired. Request a new one.',
+        code_invalid: 'Wrong code',
+        too_many_attempts: 'Too many attempts. Request a new code.'
+      };
+      throw new ApiError(400, result.error, messages[result.error] || 'Code is invalid', {
+        left: result.left
+      });
+    }
+
+    const db = getDb();
+    const now = new Date().toISOString();
+    let customer = db.customers.find((item) => item.phoneDigits === full);
+    if (!customer) {
+      customer = {
+        id: crypto.randomUUID(),
+        phone: formatPhone(full),
+        phoneDigits: full,
+        name: '',
+        address: '',
+        createdAt: now,
+        lastLoginAt: now
+      };
+      db.customers.push(customer);
+    } else {
+      customer.lastLoginAt = now;
+    }
+    saveDb();
+
+    const { token, maxAge } = createCustomerSession(full);
+    setCustomerCookie(res, token, maxAge);
+    return sendJson(res, 200, { ok: true, customer: publicCustomer(customer) });
+  }
+
+  if (pathname === '/api/auth/logout' && method === 'POST') {
+    destroyCustomerSession(req);
+    setCustomerCookie(res, '', 0);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/auth/me' && method === 'GET') {
+    const session = readCustomerSession(req);
+    if (!session) return sendJson(res, 200, { authed: false, customer: null });
+    const customer = getDb().customers.find((item) => item.phoneDigits === session.digits);
+    return sendJson(res, 200, {
+      authed: true,
+      customer: customer
+        ? publicCustomer(customer)
+        : { phone: formatPhone(session.digits), phoneDigits: session.digits, name: '', address: '' }
+    });
+  }
+
+  if (pathname === '/api/customer/profile' && method === 'POST') {
+    const session = readCustomerSession(req);
+    if (!session) throw new ApiError(401, 'unauthorized', 'Please sign in');
+    const body = await readBody(req);
+    const db = getDb();
+    let customer = db.customers.find((item) => item.phoneDigits === session.digits);
+    if (!customer) throw new ApiError(404, 'not_found', 'Customer not found');
+    customer.name = text(body.name, 80, { min: 2 });
+    customer.address = text(body.address, 180);
+    saveDb();
+    return sendJson(res, 200, { ok: true, customer: publicCustomer(customer) });
+  }
+
+  if (pathname === '/api/customer/orders' && method === 'GET') {
+    const session = readCustomerSession(req);
+    if (!session) throw new ApiError(401, 'unauthorized', 'Please sign in');
+    const orders = getDb().orders.filter((order) => order.customer.phoneDigits === session.digits);
+    return sendJson(res, 200, { orders: orders.map(publicOrder) });
   }
 
   // ---------- public catalog / settings ----------
@@ -485,6 +629,17 @@ async function handleApi(req, res, url) {
       })),
       history: [{ at: new Date().toISOString(), status: 'new', by: 'customer' }]
     };
+    const customerSession = readCustomerSession(req);
+    if (customerSession && customerSession.digits === phone.digits) {
+      const account = db.customers.find((item) => item.phoneDigits === phone.digits);
+      if (account) {
+        order.customerId = account.id;
+        if (!account.name) account.name = name;
+        if (!account.address) account.address = address;
+        account.lastOrderAt = order.createdAt;
+      }
+    }
+
     db.orders.unshift(order);
     saveDb();
     return sendJson(res, 201, { ok: true, order: publicOrder(order) });

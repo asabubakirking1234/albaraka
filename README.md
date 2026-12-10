@@ -213,6 +213,8 @@ API qisqacha:
 
 - `GET /api/catalog` — mahsulotlar, kategoriyalar, faol haydovchilar, sozlamalar.
 - `POST /api/orders`, `GET /api/orders/track?code=...&phone=...`
+- `POST /api/auth/request-code`, `POST /api/auth/verify`, `POST /api/auth/logout`, `GET /api/auth/me`
+- `GET /api/customer/orders`, `POST /api/customer/profile`
 - `POST /api/login`, `POST /api/logout`, `GET /api/me`
 - `GET/POST /api/admin/products`, `PUT/DELETE /api/admin/products/:id`
 - `POST /api/admin/products/:id/stock`
@@ -270,3 +272,29 @@ Haydovchi ismi/telefoni — bitta kiritish; hudud va izoh ham bitta tilda kiriti
 - Buyurtma bekor qilinsa qoldiqning qaytishi.
 - O'zbek/rus tillari, mobil va desktop ko'rinishlari.
 - Login, parolni almashtirish, sessiya tugashi.
+
+---
+
+## 13. Mijoz akkauntlari (telefon + SMS kod)
+
+Mijozlar telefon raqami va SMS tasdiqlash kodi bilan kiradi — parol yo'q.
+
+**Qanday ishlaydi:**
+1. Mijoz «Kirish» tugmasini bosadi va raqamini yozadi.
+2. Server 6 xonali kod yaratadi (5 daqiqa amal qiladi) va SMS yuboradi.
+3. Mijoz kodni kiritadi — akkaunt yaratiladi yoki mavjudi ochiladi. Sessiya 30 kun.
+4. «Akkauntim» oynasida buyurtmalar tarixi ko'rinadi; buyurtma berishda ism, telefon va manzil avtomatik to'ladi.
+
+**SMS provayder sozlamalari (Eskiz.uz):**
+
+```
+ESKIZ_EMAIL=...        # Eskiz kabinetidagi email
+ESKIZ_PASSWORD=...     # Eskiz API paroli
+ESKIZ_FROM=4546        # jo'natuvchi nom (nickname)
+```
+
+Provayder sozlanmagan bo'lsa, server **sinov rejimida** ishlaydi: kod serverda ko'rsatiladi va saytda «Sinov rejimi: kod — 123456» ko'rinishida chiqadi. Ishlab chiqarishda buni o'chirish uchun `SMS_DEV_MODE=0` qo'ying.
+
+Limitlar: bitta raqamga 45 sekundda bir marta, soatiga 5 ta kod; kodni 5 marta xato kiritish mumkin.
+
+**Ma'lumotlar:** mijozlar `data/db.json` ichidagi `customers` bo'limida saqlanadi (telefon, ism, manzil, oxirgi kirish vaqti). Buyurtmalar telefon raqami bo'yicha akkauntga bog'lanadi.

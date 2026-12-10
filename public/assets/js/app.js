@@ -22,6 +22,9 @@
     fulfillment: 'pickup',
     lastOrder: null,
     trackOrder: null,
+    customer: null,
+    authPhone: '',
+    authTimer: null,
     loaded: false
   };
 
@@ -45,7 +48,10 @@
       'coFulfillmentDelivery', 'coDeliveryOption', 'deliveryPanel', 'coDriverList', 'coDriver',
       'coDriverPhoneRow', 'coDriverPhone', 'coDeliveryNoDrivers', 'coAddressLabel', 'coAddressHint',
       'coPickupLabel', 'coSummaryMethod', 'coSummaryDriverRow', 'coSummaryDriver', 'okPickupLabel',
-      'okMethod', 'serviceBand', 'coDeliverySub'
+      'okMethod', 'serviceBand', 'coDeliverySub', 'accountBtn', 'accountLabel', 'mobileAccountBtn',
+      'authModal', 'authPhoneForm', 'authPhone', 'authPhoneSubmit', 'authCodeForm', 'authCode',
+      'authCodeHint', 'authVerifySubmit', 'authResend', 'authChangePhone', 'authError', 'authDevCode',
+      'accountModal', 'accPhone', 'accOrdersList', 'accLogout'
     ].forEach((id) => {
       refs[id] = document.getElementById(id);
     });
@@ -788,6 +794,7 @@
     const customer = readStorage(STORE.customer, null);
     if (customer && !refs.coName.value) refs.coName.value = customer.name || '';
     if (customer && !refs.coPhone.value) refs.coPhone.value = customer.phone || '';
+    prefillCheckout();
     syncSettings();
     openDialog(refs.checkoutModal);
     setTimeout(() => {
@@ -869,6 +876,14 @@
       });
 
       writeStorage(STORE.customer, customer);
+      if (state.customer) {
+        state.customer.name = state.customer.name || customer.name;
+        state.customer.address = state.customer.address || customer.address;
+        api('/api/customer/profile', {
+          method: 'POST',
+          body: JSON.stringify({ name: customer.name, address: customer.address })
+        }).catch(() => {});
+      }
       state.lastOrder = { code: data.order.code, phone: customer.phone };
       state.cart = {};
       saveCart();
@@ -907,8 +922,7 @@
     }
   }
 
-  function fillSuccess(order) {
-    const isDelivery = order.fulfillment === 'delivery';
+  function fillSuccess(order) {    const isDelivery = order.fulfillment === 'delivery';
     refs.okCode.textContent = order.code;
     refs.okPickupLabel.dataset.i18n = isDelivery ? 'orderDeliveryLabel' : 'orderPickupLabel';
     refs.okPickupLabel.textContent = AB.t(refs.okPickupLabel.dataset.i18n);
@@ -920,6 +934,195 @@
     const phone = state.settings?.phone || '';
     refs.okPhoneLink.textContent = phone;
     refs.okPhoneLink.href = phoneHref(phone);
+  }
+
+  // ---------- customer account: phone + SMS code ----------
+
+  async function loadCustomer() {
+    try {
+      const data = await api('/api/auth/me');
+      state.customer = data.authed ? data.customer : null;
+    } catch {
+      state.customer = null;
+    }
+    updateAccountButton();
+  }
+
+  function updateAccountButton() {
+    const label = state.customer ? AB.t('accountMy') : AB.t('accountLogin');
+    if (refs.accountLabel) refs.accountLabel.textContent = label;
+    if (refs.accountBtn) refs.accountBtn.classList.toggle('is-authed', Boolean(state.customer));
+    if (refs.mobileAccountBtn) refs.mobileAccountBtn.textContent = label;
+  }
+
+  function showAuthError(key) {
+    refs.authError.hidden = false;
+    refs.authError.textContent = AB.t(key);
+  }
+
+  function authErrorKey(error) {
+    const map = {
+      too_soon: 'authErrTooSoon',
+      too_many_requests: 'authErrTooMany',
+      code_expired: 'authErrExpired',
+      code_invalid: 'authErrInvalid',
+      too_many_attempts: 'authErrAttempts',
+      phone_invalid: 'authErrPhone'
+    };
+    return map[error?.code] || (error?.code === 'network' ? 'errNetwork' : 'errGeneric');
+  }
+
+  function openAuth() {
+    toggleMobileMenu(false);
+    refs.authError.hidden = true;
+    refs.authDevCode.hidden = true;
+    refs.authPhoneForm.hidden = false;
+    refs.authCodeForm.hidden = true;
+    refs.authPhone.value = state.customer?.phone || '';
+    openDialog(refs.authModal);
+    setTimeout(() => refs.authPhone.focus(), 120);
+  }
+
+  function startResendTimer(seconds) {
+    if (state.authTimer) clearInterval(state.authTimer);
+    let left = Math.max(5, Number(seconds) || 45);
+    const tick = () => {
+      if (left <= 0) {
+        clearInterval(state.authTimer);
+        state.authTimer = null;
+        refs.authResend.disabled = false;
+        refs.authResend.textContent = AB.t('authResend');
+        return;
+      }
+      refs.authResend.disabled = true;
+      refs.authResend.textContent = AB.t('authResendIn', { s: left });
+      left -= 1;
+    };
+    tick();
+    state.authTimer = setInterval(tick, 1000);
+  }
+
+  async function sendAuthCode(event) {
+    if (event) event.preventDefault();
+    refs.authError.hidden = true;
+    const digits = refs.authPhone.value.replace(/\D/g, '');
+    if (digits.length < 9) {
+      showAuthError('authErrPhone');
+      return;
+    }
+    setButtonBusy(refs.authPhoneSubmit, true, 'authSendCode', 'authSending');
+    try {
+      const data = await api('/api/auth/request-code', {
+        method: 'POST',
+        body: JSON.stringify({ phone: refs.authPhone.value })
+      });
+      state.authPhone = data.phone || refs.authPhone.value;
+      refs.authPhoneForm.hidden = true;
+      refs.authCodeForm.hidden = false;
+      refs.authCode.value = '';
+      refs.authCodeHint.textContent = AB.t('authCodeSentTo', { phone: state.authPhone });
+      if (data.devCode) {
+        refs.authDevCode.hidden = false;
+        refs.authDevCode.textContent = AB.t('authDevCode', { code: data.devCode });
+      } else {
+        refs.authDevCode.hidden = true;
+      }
+      startResendTimer(data.retryAfter || 45);
+      setTimeout(() => refs.authCode.focus(), 100);
+    } catch (error) {
+      showAuthError(authErrorKey(error));
+    } finally {
+      setButtonBusy(refs.authPhoneSubmit, false, 'authSendCode', 'authSending');
+    }
+  }
+
+  async function verifyAuthCode(event) {
+    event.preventDefault();
+    refs.authError.hidden = true;
+    const code = refs.authCode.value.replace(/\D/g, '');
+    if (code.length < 4) {
+      showAuthError('authErrCode');
+      return;
+    }
+    setButtonBusy(refs.authVerifySubmit, true, 'authVerify', 'authVerifying');
+    try {
+      const data = await api('/api/auth/verify', {
+        method: 'POST',
+        body: JSON.stringify({ phone: state.authPhone, code })
+      });
+      state.customer = data.customer;
+      if (state.authTimer) {
+        clearInterval(state.authTimer);
+        state.authTimer = null;
+      }
+      if (refs.authModal.open) refs.authModal.close();
+      updateAccountButton();
+      prefillCheckout();
+      showToast(AB.t('authWelcome'));
+    } catch (error) {
+      showAuthError(authErrorKey(error));
+    } finally {
+      setButtonBusy(refs.authVerifySubmit, false, 'authVerify', 'authVerifying');
+    }
+  }
+
+  function prefillCheckout() {
+    const customer = state.customer;
+    if (!customer) return;
+    if (refs.coPhone && !refs.coPhone.value) refs.coPhone.value = customer.phone || '';
+    if (refs.coName && !refs.coName.value) refs.coName.value = customer.name || '';
+    if (refs.coAddress && !refs.coAddress.value) refs.coAddress.value = customer.address || '';
+  }
+
+  async function openAccount() {
+    toggleMobileMenu(false);
+    if (refs.accPhone) refs.accPhone.textContent = state.customer?.phone || '';
+    if (refs.accOrdersList) {
+      refs.accOrdersList.innerHTML = `<p class="acc-empty">${AB.esc(AB.t('accLoading'))}</p>`;
+    }
+    openDialog(refs.accountModal);
+    try {
+      const data = await api('/api/customer/orders');
+      renderAccountOrders(data.orders || []);
+    } catch {
+      refs.accOrdersList.innerHTML = `<p class="acc-empty">${AB.esc(AB.t('errGeneric'))}</p>`;
+    }
+  }
+
+  function renderAccountOrders(orders) {
+    if (!refs.accOrdersList) return;
+    if (!orders.length) {
+      refs.accOrdersList.innerHTML = `<p class="acc-empty">${AB.esc(AB.t('accNoOrders'))}</p>`;
+      return;
+    }
+    refs.accOrdersList.innerHTML = orders
+      .map((order) => {
+        const items = order.items
+          .slice(0, 3)
+          .map((item) => `${AB.esc(item.name?.[AB.lang] || item.name?.uz || '')} × ${item.qty}`)
+          .join(', ');
+        return `<article class="acc-order">
+          <div class="acc-order__top">
+            <span class="acc-order__code">${AB.esc(order.code)}</span>
+            <span class="status-pill status-${AB.esc(order.status)}">${AB.esc(AB.status(order.status))}</span>
+          </div>
+          <span class="acc-order__meta">${AB.esc(AB.formatDate(order.createdAt))} · ${AB.esc(AB.price(order.total))}</span>
+          <span class="acc-order__items">${items}${order.items.length > 3 ? ' …' : ''}</span>
+        </article>`;
+      })
+      .join('');
+  }
+
+  async function logoutCustomer() {
+    try {
+      await api('/api/auth/logout', { method: 'POST' });
+    } catch {
+      /* ignore */
+    }
+    state.customer = null;
+    if (refs.accountModal.open) refs.accountModal.close();
+    updateAccountButton();
+    showToast(AB.t('accLoggedOut'));
   }
 
   function openTrack({ code = '', phone = '', auto = false } = {}) {
@@ -1184,6 +1387,29 @@
     refs.coDriver.addEventListener('change', updateSelectedDriverPhone);
     refs.trackForm.addEventListener('submit', submitTrack);
     refs.trackBtn.addEventListener('click', () => openTrack());
+    if (refs.accountBtn) {
+      refs.accountBtn.addEventListener('click', () => (state.customer ? openAccount() : openAuth()));
+    }
+    if (refs.mobileAccountBtn) {
+      refs.mobileAccountBtn.addEventListener('click', () => {
+        toggleMobileMenu(false);
+        if (state.customer) openAccount();
+        else openAuth();
+      });
+    }
+    if (refs.authPhoneForm) refs.authPhoneForm.addEventListener('submit', sendAuthCode);
+    if (refs.authCodeForm) refs.authCodeForm.addEventListener('submit', verifyAuthCode);
+    if (refs.authResend) refs.authResend.addEventListener('click', (event) => sendAuthCode(event));
+    if (refs.authChangePhone) {
+      refs.authChangePhone.addEventListener('click', () => {
+        refs.authPhoneForm.hidden = false;
+        refs.authCodeForm.hidden = true;
+        refs.authDevCode.hidden = true;
+        refs.authError.hidden = true;
+        refs.authPhone.focus();
+      });
+    }
+    if (refs.accLogout) refs.accLogout.addEventListener('click', logoutCustomer);
     refs.okTrackBtn.addEventListener('click', () => {
       closeDialog(refs.successModal);
       if (state.lastOrder) openTrack({ ...state.lastOrder, auto: true });
@@ -1263,6 +1489,7 @@
     bindEvents();
     renderSkeleton();
     loadCatalog();
+    loadCustomer();
     setupReveal();
     syncBodyLock();
 
