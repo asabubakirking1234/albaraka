@@ -4,6 +4,8 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
+  let savingProduct = false;
+
   const state = {
     authed: false,
     tab: 'orders',
@@ -1467,7 +1469,8 @@
     setTimeout(() => refs.pfNameUz.focus(), 100);
   }
 
-  function closeProductModal() {
+  function closeProductModal(force = false) {
+    if (savingProduct && !force) return;
     if (refs.productModal.open) refs.productModal.close();
   }
 
@@ -1544,6 +1547,9 @@
 
   async function submitProduct(event) {
     event.preventDefault();
+    if (savingProduct) return;
+    savingProduct = true;
+    setBusy(refs.saveProductBtn, true, 'adminSave', 'adminSaving');
     refs.productFormError.hidden = true;
     const nameUz = refs.pfNameUz.value.trim();
     let nameRu = refs.pfNameRu.value.trim();
@@ -1553,6 +1559,10 @@
         if (nameRu) refs.pfNameRu.value = nameRu;
       } catch {
         /* translation is best effort */
+      }
+      if (!nameRu || nameRu.length < 2) {
+        nameRu = nameUz;
+        refs.pfNameRu.value = nameRu;
       }
     }
     const price = Number(refs.pfPrice.value);
@@ -1571,6 +1581,10 @@
       } catch {
         /* translation is best effort */
       }
+      if (!descRu) {
+        descRu = descUz;
+        refs.pfDescRu.value = descRu;
+      }
     }
     if (
       nameUz.length < 2 ||
@@ -1584,6 +1598,8 @@
     ) {
       refs.productFormError.hidden = false;
       refs.productFormError.textContent = AB.t('adminRequired');
+      savingProduct = false;
+      setBusy(refs.saveProductBtn, false, 'adminSave', 'adminSaving');
       return;
     }
 
@@ -1600,7 +1616,6 @@
     };
     if (state.imageData) payload.imageData = state.imageData;
 
-    setBusy(refs.saveProductBtn, true, 'adminSave', 'adminSaving');
     try {
       const url = state.editingId
         ? `/api/admin/products/${state.editingId}`
@@ -1609,7 +1624,7 @@
         method: state.editingId ? 'PUT' : 'POST',
         body: JSON.stringify(payload)
       });
-      closeProductModal();
+      closeProductModal(true);
       await loadProducts();
       renderStats();
       showToast(AB.t('adminProductSaved'));
@@ -1619,6 +1634,7 @@
       refs.productFormError.textContent =
         error.message || AB.t('errGeneric');
     } finally {
+      savingProduct = false;
       setBusy(refs.saveProductBtn, false, 'adminSave', 'adminSaving');
     }
   }
@@ -1909,6 +1925,12 @@
     });
 
     refs.addProductBtn.addEventListener('click', () => openProductModal());
+    refs.productModal.addEventListener('cancel', (event) => {
+      if (savingProduct) {
+        event.preventDefault();
+        showToast(AB.t('adminSavingWait'));
+      }
+    });
     bindProductImportExport();
     if (refs.telegramForm) {
       refs.telegramForm.addEventListener('submit', (event) => {
