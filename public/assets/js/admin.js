@@ -1446,6 +1446,7 @@
   function openProductModal(product = null) {
     state.editingId = product?.id || null;
     state.imageData = null;
+    state.thumbData = null;
     state.currentImage = product?.image || '/assets/img/box.svg';
     populatePickers();
     refs.productModalTitle.removeAttribute('data-i18n');
@@ -1506,16 +1507,31 @@
     context.fillStyle = '#f2ede3';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.85);
+    const full = canvas.toDataURL('image/jpeg', 0.85);
+
+    // kichik nusxa (480px WebP) — kartochkalar uchun yengil
+    const thumbSide = 480;
+    const tScale = Math.min(1, thumbSide / Math.max(image.width, image.height));
+    const tc = document.createElement('canvas');
+    tc.width = Math.max(1, Math.round(image.width * tScale));
+    tc.height = Math.max(1, Math.round(image.height * tScale));
+    const tctx = tc.getContext('2d');
+    tctx.fillStyle = '#f2ede3';
+    tctx.fillRect(0, 0, tc.width, tc.height);
+    tctx.imageSmoothingQuality = 'high';
+    tctx.drawImage(image, 0, 0, tc.width, tc.height);
+    const thumb = tc.toDataURL('image/webp', 0.72);
+    return { full, thumb };
   }
 
   async function handleImageFile(file) {
     if (!file) return;
     refs.productFormError.hidden = true;
     try {
-      const dataUrl = await compressImage(file);
-      state.imageData = dataUrl;
-      refs.productImagePreview.src = dataUrl;
+      const { full, thumb } = await compressImage(file);
+      state.imageData = full;
+      state.thumbData = thumb;
+      refs.productImagePreview.src = full;
     } catch (error) {
       refs.productFormError.hidden = false;
       refs.productFormError.textContent =
@@ -1615,6 +1631,7 @@
       active: refs.pfActive.checked
     };
     if (state.imageData) payload.imageData = state.imageData;
+    if (state.thumbData) payload.thumbData = state.thumbData;
 
     try {
       const url = state.editingId

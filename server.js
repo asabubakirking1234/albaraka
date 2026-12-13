@@ -219,6 +219,20 @@ function storeImage(dataUrl, oldUrl) {
   return `/uploads/${filename}`;
 }
 
+function storeThumb(dataUrl, imageUrl) {
+  if (typeof dataUrl !== 'string' || !imageUrl || !imageUrl.startsWith('/uploads/')) return null;
+  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!match) return null;
+  const buffer = Buffer.from(match[2], 'base64');
+  if (!buffer.length || buffer.length > 1024 * 1024) return null;
+  const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
+  const stem = path.basename(imageUrl).replace(/\.[^.]+$/, '');
+  const dir = path.join(UPLOAD_DIR, 'thumbs');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${stem}.${ext}`), buffer);
+  return `/uploads/thumbs/${stem}.${ext}`;
+}
+
 function publicProduct(p) {
   return {
     id: p.id,
@@ -906,6 +920,7 @@ async function handleApi(req, res, url) {  const { pathname } = url;
       const body = await readBody(req);
       const payload = productPayload(body, null, db);
       const image = storeImage(body.imageData, null);
+      if (body.thumbData) storeThumb(body.thumbData, image);
       const now = new Date().toISOString();
       const product = {
         id: crypto.randomUUID(),
@@ -1053,6 +1068,7 @@ async function handleApi(req, res, url) {  const { pathname } = url;
       const body = await readBody(req);
       const payload = productPayload(body, product, db);
       const image = storeImage(body.imageData, product.image);
+    if (body.thumbData) storeThumb(body.thumbData, image);
       Object.assign(product, payload, { image: image || payload.image });
       if (body.active === true) product.archived = false;
       product.updatedAt = new Date().toISOString();
@@ -1233,7 +1249,11 @@ function serveStatic(req, res, pathname) {
   res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Content-Length': stat.size,
-    'Cache-Control': isHtml ? 'no-store' : 'no-cache, must-revalidate',
+    'Cache-Control': isHtml
+      ? 'no-store'
+      : /^\/(uploads|assets\/(img|css|js))\//.test(pathname)
+        ? 'public, max-age=31536000, immutable'
+        : 'no-cache, must-revalidate',
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': [
       "default-src 'self'",

@@ -157,6 +157,17 @@
     return image && String(image).startsWith('/') ? image : '/assets/img/box.svg';
   }
 
+  // kartochkalar uchun yengil nusxa (WebP 480px), topilmasa asl rasm
+  function productThumb(image) {
+    const full = productImage(image);
+    if (!full.startsWith('/uploads/')) return full;
+    const name = full.slice('/uploads/'.length);
+    if (!name || name.includes('/')) return full;
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    return `/uploads/thumbs/${stem}.webp`;
+  }
+
   function productName(product) {
     return product?.name?.[AB.lang] || product?.name?.uz || '';
   }
@@ -244,7 +255,7 @@
     return `
       <button type="button" class="cat-card" data-category="${AB.esc(category.id)}">
         <span class="cat-card__img">
-          <img src="${AB.esc(category.image || '/assets/img/box.svg')}" alt="" loading="lazy" width="320" height="250">
+          <img src="${AB.esc(productThumb(category.image || '/assets/img/box.svg'))}" alt="" loading="lazy" decoding="async" width="320" height="250" onerror="this.onerror=null;this.src='${AB.esc(category.image || '/assets/img/box.svg')}'">
         </span>
         <span class="cat-card__body">
           <span class="cat-card__name">${AB.esc(AB.catName(category.id))}</span>
@@ -363,7 +374,7 @@
         return `
           <article class="product-card ${out ? 'is-out' : ''}" data-product-card="${product.id}">
             <div class="product-card__media">
-              <img src="${AB.esc(productImage(product.image))}" alt="${AB.esc(productName(product))}" loading="lazy" width="600" height="448">
+              <img src="${AB.esc(productThumb(product.image))}" alt="${AB.esc(productName(product))}" loading="lazy" decoding="async" width="600" height="448" onerror="this.onerror=null;this.src='${AB.esc(productImage(product.image))}'">
               <div class="product-card__badges">${badges}</div>
               ${
                 out
@@ -442,7 +453,7 @@
             : AB.t('cartStockNote', { n: product.stock, unit: AB.unit(product.unit) });
         return `
           <div class="cart-item" data-cart-row="${product.id}">
-            <img class="cart-item__img" src="${AB.esc(productImage(product.image))}" alt="" width="70" height="70">
+            <img class="cart-item__img" src="${AB.esc(productThumb(product.image))}" alt="" width="70" height="70" onerror="this.onerror=null;this.src='${AB.esc(productImage(product.image))}'">
             <div class="cart-item__info">
               <div class="cart-item__name">${AB.esc(productName(product))}</div>
               <div class="cart-item__price">${AB.price(product.price)} / ${AB.esc(AB.unit(product.unit))}</div>
@@ -584,7 +595,7 @@
       .map(
         ({ product, qty }) => `
         <div class="checkout-item">
-          <img src="${AB.esc(productImage(product.image))}" alt="" width="46" height="46">
+          <img src="${AB.esc(productThumb(product.image))}" alt="" width="46" height="46" onerror="this.onerror=null;this.src='${AB.esc(productImage(product.image))}'">
           <div>
             <div class="checkout-item__name">${AB.esc(productName(product))}</div>
             <div class="checkout-item__meta">${qty} × ${AB.price(product.price)}</div>
