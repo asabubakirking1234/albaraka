@@ -44,10 +44,13 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 112px;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
+  overflow-x: hidden;
+  max-width: 100%;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
@@ -1115,10 +1118,17 @@ html[lang="ru"] .hero__title {
 
 .catalog-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
   padding-bottom: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.catalog-toolbar > * {
+  min-width: 0;
 }
 
 .chips {
@@ -2612,9 +2622,11 @@ a.contact-card:hover {
 
 /* ---------- dialogs ---------- */
 .modal {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
+  max-width: 100vw;
   max-height: none;
   margin: 0;
   padding: 0;
@@ -3820,7 +3832,7 @@ body.cart-open .toast-region {
   .searchbox input { font-size: 11px; }
   .selectbox { width: 116px; flex: 0 0 auto; }
   .selectbox select { width: 100%; height: 38px; font-size: 10px; padding-left: 9px; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 3px; scrollbar-width: none; }
+  .chips { flex: 1 1 100%; min-width: 0; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 3px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { height: 30px; padding: 0 11px; font-size: 8.5px; flex: 0 0 auto; }
   .chip span { font-size: 7px; }
