@@ -126,7 +126,11 @@ function text(value, max, { required = false, min = 1 } = {}) {
     throw new ApiError(400, 'validation', 'Please fill in all required fields');
   }
   if (cleaned.length > max) {
-    throw new ApiError(400, 'validation', 'One of the fields is too long');
+    throw new ApiError(
+      400,
+      'field_too_long',
+      `Maydon juda uzun (ruxsat: ${max} belgi) — qisqartiring`
+    );
   }
   return cleaned;
 }
@@ -178,8 +182,8 @@ function productPayload(body, existing = null, db) {
       ru: text(body.nameRu ?? existing?.name?.ru, 90, { required: true, min: 2 })
     },
     desc: {
-      uz: text(body.descUz ?? existing?.desc?.uz, 800),
-      ru: text(body.descRu ?? existing?.desc?.ru, 800)
+      uz: text(body.descUz ?? existing?.desc?.uz, 4000),
+      ru: text(body.descRu ?? existing?.desc?.ru, 4000)
     },
     price,
     unit,
@@ -1019,7 +1023,7 @@ async function handleApi(req, res, url) {  const { pathname } = url;
         const payload = {
           category: category.id,
           name: { uz: nameUz.slice(0, 90), ru: (get('name_ru') || nameUz).slice(0, 90) },
-          desc: { uz: get('desc_uz').slice(0, 800), ru: get('desc_ru').slice(0, 800) },
+          desc: { uz: get('desc_uz').slice(0, 4000), ru: get('desc_ru').slice(0, 4000) },
           price,
           unit,
           stock,
