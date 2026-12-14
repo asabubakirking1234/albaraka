@@ -46,7 +46,7 @@
       'stPickupRu', 'settingsError', 'saveSettingsBtn', 'passwordForm', 'pwCurrent', 'pwNew',
       'pwRepeat', 'passwordError', 'changePasswordBtn', 'productModal', 'productModalTitle',
       'productForm', 'imageDrop', 'productImagePreview', 'productImageInput', 'chooseImageBtn',
-      'pfNameUz', 'pfNameRu', 'pfCategory', 'pfUnit', 'pfPrice', 'pfStock', 'pfDescUz',
+      'pfNameUz', 'pfNameRu', 'pfCategory', 'pfUnit', 'pfPrice', 'pfStock', 'pfPopular', 'pfPopularText', 'pfDescUz',
       'pfDescRu', 'pfActive', 'pfActiveText', 'productFormError', 'saveProductBtn',
       'translateProductBtn', 'translateCategoryBtn', 'generateDescBtn',
       'exportProductsBtn', 'importProductsBtn', 'importProductsInput',
@@ -1460,6 +1460,7 @@
     refs.pfPrice.value = product?.price ?? '';
     refs.pfStock.value = product?.stock ?? 0;
     refs.pfActive.checked = product ? Boolean(product.active && !product.archived) : true;
+    refs.pfPopular.checked = Boolean(product?.popular);
     refs.pfActiveText.textContent = AB.t(refs.pfActive.checked ? 'adminShown' : 'adminHidden');
     refs.productImagePreview.src = state.currentImage;
     refs.productImagePreview.dataset.fallback = '';
@@ -1628,7 +1629,8 @@
       unit: refs.pfUnit.value,
       price,
       stock,
-      active: refs.pfActive.checked
+      active: refs.pfActive.checked,
+      popular: refs.pfPopular.checked
     };
     if (state.imageData) payload.imageData = state.imageData;
     if (state.thumbData) payload.thumbData = state.thumbData;

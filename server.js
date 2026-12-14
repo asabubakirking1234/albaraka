@@ -119,7 +119,7 @@ function readBody(req) {
   });
 }
 
-function text(value, max, { required = false, min = 1 } = {}) {
+function text(value, max, { required = false, min = 1, label = 'Maydon' } = {}) {
   if (value === undefined || value === null) value = '';
   const cleaned = String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ').trim();
   if (required && cleaned.length < min) {
@@ -129,7 +129,7 @@ function text(value, max, { required = false, min = 1 } = {}) {
     throw new ApiError(
       400,
       'field_too_long',
-      `Maydon juda uzun (ruxsat: ${max} belgi) — qisqartiring`
+      `${label} juda uzun (ruxsat: ${max} belgi) — qisqartiring`
     );
   }
   return cleaned;
@@ -178,18 +178,19 @@ function productPayload(body, existing = null, db) {
   return {
     category,
     name: {
-      uz: text(body.nameUz ?? existing?.name?.uz, 90, { required: true, min: 2 }),
-      ru: text(body.nameRu ?? existing?.name?.ru, 90, { required: true, min: 2 })
+      uz: text(body.nameUz ?? existing?.name?.uz, 120, { required: true, min: 2, label: 'Nomi (o\'zbekcha)' }),
+      ru: text(body.nameRu ?? existing?.name?.ru, 120, { required: true, min: 2, label: 'Nomi (ruscha)' })
     },
     desc: {
-      uz: text(body.descUz ?? existing?.desc?.uz, 4000),
-      ru: text(body.descRu ?? existing?.desc?.ru, 4000)
+      uz: text(body.descUz ?? existing?.desc?.uz, 4000, { label: 'Tavsif (o\'zbekcha)' }),
+      ru: text(body.descRu ?? existing?.desc?.ru, 4000, { label: 'Tavsif (ruscha)' })
     },
     price,
     unit,
     stock,
     image: existing?.image || image,
-    active: body.active === undefined ? existing?.active ?? true : Boolean(body.active)
+    active: body.active === undefined ? existing?.active ?? true : Boolean(body.active),
+    popular: body.popular === undefined ? existing?.popular ?? false : Boolean(body.popular)
   };
 }
 
@@ -246,7 +247,8 @@ function publicProduct(p) {
     price: p.price,
     unit: p.unit,
     stock: p.stock,
-    image: p.image
+    image: p.image,
+    popular: Boolean(p.popular)
   };
 }
 

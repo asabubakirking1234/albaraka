@@ -38,7 +38,7 @@
     [
       'siteHeader', 'menuBtn', 'mobileNav', 'mobileScrim', 'cartBtn', 'cartCount', 'cartDrawer', 'cartClose',
       'cartItems', 'cartCountInline', 'cartFoot', 'cartTotal', 'checkoutBtn', 'scrim',
-      'categoryGrid', 'filterChips', 'searchInput', 'sortSelect', 'productGrid', 'emptyState',
+      'categoryGrid', 'filterChips', 'searchInput', 'sortSelect', 'productGrid', 'emptyState', 'popularGrid', 'popularBlock',
       'clearFilters', 'checkoutModal', 'checkoutForm', 'checkoutItems', 'coItemCount', 'coTotal',
       'coTotalInline', 'coError', 'coSubmit', 'coName', 'coPhone', 'coAddress', 'coPickup', 'coNote',
       'pickupHoursHint', 'summaryAddress', 'summaryHours', 'successModal', 'okCode', 'okPickup',
@@ -353,6 +353,55 @@
     return list;
   }
 
+  function popularCardHtml(product) {
+    const out = product.stock <= 0;
+    const isService = product.category === 'xizmat';
+    const low = !isService && lowStock(product);
+    const stockText = out
+      ? AB.t('stockOut')
+      : isService
+        ? AB.t('serviceAvailable')
+        : AB.t('stockLeft', { n: product.stock, unit: AB.unit(product.unit) });
+    const stockClass = out ? 'is-out' : low ? 'is-low' : '';
+    return `
+      <article class="product-card" data-product-card="${product.id}">
+        <div class="product-card__media">
+          <img src="${AB.esc(productThumb(product.image))}" alt="${AB.esc(productName(product))}" loading="lazy" decoding="async" width="600" height="448">
+          <div class="product-card__badges"><span class="badge badge--top">TOP</span></div>
+          ${
+            out
+              ? ''
+              : `<button type="button" class="product-card__add-icon" data-add="${product.id}" aria-label="${AB.esc(AB.t('addToCart'))}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>`
+          }
+        </div>
+        <div class="product-card__body">
+          <span class="product-card__cat">${AB.esc(AB.catName(product.category))}</span>
+          <h3 class="product-card__name">${AB.esc(productName(product))}</h3>
+          <div class="product-card__stock ${stockClass}">${AB.esc(stockText)}</div>
+          <div class="product-card__foot">
+            <div class="product-card__price">
+              <strong>${AB.price(product.price)}</strong>
+              <span>1 ${AB.esc(AB.unit(product.unit))}</span>
+            </div>
+            <button type="button" class="add-btn" data-add="${product.id}" ${out ? 'disabled' : ''}>
+              ${AB.esc(out ? AB.t('unavailable') : AB.t('addToCart'))}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function renderPopular() {
+    if (!refs.popularBlock || !refs.popularGrid) return;
+    const items = state.products.filter((p) => p.popular).slice(0, 8);
+    if (!items.length) { refs.popularBlock.hidden = true; return; }
+    refs.popularBlock.hidden = false;
+    refs.popularGrid.innerHTML = items.map((p) => popularCardHtml(p)).join('');
+  }
+
   function renderProducts() {
     const list = filteredProducts();
     refs.productGrid.innerHTML = list
@@ -419,6 +468,7 @@
       if (refs.clearFilters) refs.clearFilters.hidden = catalogEmpty;
     }
     refs.productGrid.hidden = list.length === 0;
+    renderPopular();
   }
 
   function renderCart() {
