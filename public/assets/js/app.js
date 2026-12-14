@@ -345,10 +345,20 @@
       return haystack.includes(query);
     });
 
+    // standart ko'rinishda EPA brendidagi tovarlar birinchi turadi
+    const brandRank = (product) => {
+      const n = (product.name?.uz || '').trim().toLowerCase();
+      const nru = (product.name?.ru || '').trim().toLowerCase();
+      const isEpa = n.startsWith('epa') || n.startsWith('епа') || n.startsWith('ера') || nru.startsWith('epa') || nru.startsWith('епа');
+      return isEpa ? 0 : 1;
+    };
+
     if (state.sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
     else if (state.sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
     else if (state.sort === 'name') {
       list = [...list].sort((a, b) => productName(a).localeCompare(productName(b), AB.lang));
+    } else {
+      list = [...list].sort((a, b) => brandRank(a) - brandRank(b));
     }
     return list;
   }
@@ -468,7 +478,6 @@
       if (refs.clearFilters) refs.clearFilters.hidden = catalogEmpty;
     }
     refs.productGrid.hidden = list.length === 0;
-    renderPopular();
   }
 
   function renderCart() {
